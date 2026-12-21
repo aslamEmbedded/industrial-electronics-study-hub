@@ -1455,7 +1455,7 @@ const NOTES = [
   {
     id: "n1", tier: "T1", years: "22, 23, 24, 26",
     title: "Q1. SCR V-I Curve, Latching (IL) & Holding (IH)",
-    analogy: "Think of an SCR as a one-way trapdoor with a latch pin (Gate). Tap the gate once, the door opens and stays open by itself even after you let go.",
+    analogy: "An SCR is a heavy-duty electronic switch that lets electricity flow in only one direction (like a one-way water pipe). Normally it stays closed and blocks power, even if electricity is waiting at the entrance. It has a tiny control pin called the Gate. Once you send a small electrical tap to the Gate, the switch snaps open and lets big power rush through. The special thing about an SCR is that it stays open by itself even after you stop tapping the Gate, just like a door latch that clicks shut and holds open until the power stops flowing.",
     html: `<ul>
       <li><b>Structure:</b> 4-layer (P-N-P-N), 3 terminals: Anode (A), Cathode (K), Gate (G). Conducts only A → K.</li>
       <li><b>Reverse blocking:</b> Anode negative. J1 &amp; J3 block until <code>VBR</code>.</li>
@@ -1483,7 +1483,7 @@ const NOTES = [
   {
     id: "n2", tier: "T1", years: "22, 23, 24, 26",
     title: "Q2. Two-Transistor Model of SCR",
-    analogy: "Two friends pushing each other on a swing: gate pushes T2, T2 pushes T1, T1 pushes T2 harder. Both saturate ON within microseconds.",
+    analogy: "Inside an SCR there are no moving parts, so how does it stay ON by itself after one tiny tap? Engineers imagine it as two normal transistors connected back-to-back in a loop: the output of the first transistor feeds the input of the second, and the output of the second feeds back into the first. When you tap the Gate, it wakes up transistor 2. Transistor 2 wakes up transistor 1, which pushes transistor 2 even harder. They lock each other wide open in a microsecond, like two friends pushing each other on a swing until both are at full speed.",
     html: `<ul>
       <li>Split P-N-P-N into <b>T1 (PNP, gain α1)</b> and <b>T2 (NPN, gain α2)</b>.</li>
       <li>Collector of T1 feeds Base of T2. Collector of T2 feeds Base of T1.</li>
@@ -1495,7 +1495,7 @@ const NOTES = [
   {
     id: "n3", tier: "T1", years: "22, 23, 24, 26",
     title: "Q3. Commutation (Natural, Forced A-E & Class C)",
-    analogy: "Commutation means turning an SCR OFF. AC hits zero on its own (Natural). DC never hits zero, so a charged capacitor kicks it OFF (Forced).",
+    analogy: "Turning an SCR ON is easy (just tap its Gate), but the Gate CANNOT turn it OFF again. Turning a running SCR OFF is called Commutation. You can only turn it OFF by stopping the current flowing through it. With AC wall power, the electricity naturally drops to zero twice every cycle, so the SCR switches itself OFF automatically (Natural Commutation). With DC battery power, the electricity never drops to zero on its own, so you have to force it OFF by momentarily pushing electricity backward using a charged capacitor (Forced Commutation).",
     html: `<div class="table-wrap"><table>
       <tr><th>Class</th><th>Name</th><th>How It Turns OFF</th></tr>
       <tr><td>Natural</td><td>Line</td><td>AC reverses every half-cycle</td></tr>
@@ -1510,7 +1510,7 @@ const NOTES = [
   {
     id: "n4", tier: "T1", years: "23, 24, 26",
     title: "Q4. SCR Triggering & UJT Oscillator",
-    analogy: "UJT behaves like a self-flushing water tank: charge fills C slowly through R, hits VP, then dumps a sharp pulse into the SCR gate.",
+    analogy: "To control how much power goes to a motor or heater, you need to tap the SCR Gate at the exact right moment every cycle. A UJT (Unijunction Transistor) circuit is simply a tiny repeating timer that creates those sharp taps. Think of a normal resistor (which slows electricity down like a narrow pipe) slowly filling a capacitor (a tiny temporary bucket for charge). When the bucket fills up to a preset level, the UJT suddenly opens like a trapdoor and dumps the entire bucket out in one quick pulse straight into the SCR Gate. Bigger resistor or bigger bucket = slower filling = later turn-ON = less power to the load.",
     html: `<p><b>5 triggering methods:</b> Gate (normal), Forward voltage (avoided), dv/dt (false), Temperature (false), Light (LASCR).</p>
     <ul>
       <li>C charges via R to <code>VP = η·VBB + 0.7 V</code>.</li>
@@ -1521,7 +1521,7 @@ const NOTES = [
   {
     id: "n5", tier: "T1", years: "22, 23, 24, 26",
     title: "Q5. Power Diode Reverse Recovery & Softness",
-    analogy: "Like slamming brakes on a fast car, a diode does not stop instantly. Stored charges push a short reverse current before shutting OFF.",
+    analogy: "A power diode is a one-way valve for electricity. When it is carrying forward current and you suddenly flip the voltage backward to shut it OFF, it cannot stop instantly. Like a fast-moving car that keeps sliding a little after you slam the brakes, leftover electric charges inside the diode rush backward for a tiny fraction of a second before the valve finally seals shut. If it slams shut too sharply, it creates a dangerous voltage spike that can damage other parts. A 'soft recovery' diode shuts off smoothly so those spikes stay small.",
     html: `<ul>
       <li><b>Reverse recovery time:</b> <code>trr = ta + tb</code> (until reverse current falls to 25% of IRM).</li>
       <li><b>Softness factor:</b> <code>S = tb / ta</code>. S ≈ 1 is soft and safe. Tiny S is snappy (voltage spikes).</li>
@@ -1531,7 +1531,7 @@ const NOTES = [
   {
     id: "n6", tier: "T1", years: "23, 24, 26",
     title: "Q6. Thermal Resistance, Heat Sink, Snubber & MOV",
-    analogy: "Thermal resistance opposes heat just like electrical resistance opposes current. Fins remove heat by conduction and convection.",
+    analogy: "Every power switch gets hot when big current passes through it. Just like electrical resistance makes it harder for electricity to flow, Thermal Resistance measures how hard it is for heat to escape. A bare chip traps heat inside and can burn out, so we bolt it to a finned metal block called a Heat Sink. The fins spread heat out into the surrounding air (like a motorcycle engine's fins). A Snubber (resistor + capacitor) protects the switch from sudden voltage jumps, a series inductor protects from sudden current jumps, and an MOV acts like a surge protector that swallows high-voltage lightning or switching spikes.",
     html: `<div class="formula"><div class="math-row"><span>θ =</span><span class="frac"><span class="num">T<sub>1</sub> − T<sub>2</sub></span><span class="den">P</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span>θ<sub>sa</sub> =</span><span class="frac"><span class="num">T<sub>j</sub> − T<sub>a</sub></span><span class="den">P</span></span><span>− θ<sub>jc</sub> − θ<sub>cs</sub></span></div><div class="math-note">Unit: °C/W</div></div>
     <ul>
       <li><b>RC Snubber (parallel):</b> Limits <code>dv/dt</code> to stop false triggering.</li>
@@ -1542,7 +1542,7 @@ const NOTES = [
   {
     id: "n7", tier: "T1", years: "23, 24, 26",
     title: "Q7. SMPS vs Linear & On-Line vs Off-Line UPS",
-    analogy: "A linear regulator burns extra voltage as heat. An SMPS switches ON/OFF at high frequency (cool, light, 80 to 95% efficient). On-line UPS powers the load from the inverter all the time (0 ms gap).",
+    analogy: "Suppose your wall gives 230 V AC, and your phone needs steady 5 V DC. An old Linear Regulator simply burns away the extra voltage as waste heat (very inefficient and needs a bulky heavy transformer). A modern SMPS (Switched-Mode Power Supply, like your phone charger) flips the power ON and OFF tens of thousands of times per second to deliver just the right amount, staying cool, tiny, and 80 to 95% efficient. A UPS (Uninterruptible Power Supply) is a backup battery system: an On-line UPS powers your computer through its battery inverter ALL the time, so when wall power cuts, there is zero blink.",
     html: `<ul>
       <li><b>SMPS chain:</b> AC → Rectifier+Filter → HF MOSFET → Tiny HF Transformer → Fast Diode+LC Filter → DC Out (+ PWM feedback).</li>
       <li><b>2 control methods:</b> PWM (fixed frequency, vary Ton) and FM (fixed Ton, vary frequency).</li>
@@ -1552,7 +1552,7 @@ const NOTES = [
   {
     id: "n8", tier: "T1", years: "23, 24, 26",
     title: "Q8. Chopper, Inverter (VSI/CSI) & DC Motor Control",
-    analogy: "Chopper switches DC rapidly ON/OFF to control average voltage. Inverter turns DC into AC. On a DC motor, lower Va slows below base speed; weaker flux speeds above base speed.",
+    analogy: "A Chopper takes fixed DC battery power (say 220 V) and rapidly switches it ON and OFF to give adjustable DC output (say 140 V). Leave the switch ON longer per cycle and the average voltage goes up; leave it ON shorter and it goes down. An Inverter does the opposite of a charger: it takes DC battery power and rapidly flips its direction back and forth to make AC wall-style power for fans and TVs. For a DC motor, reducing the voltage slows it down (below normal speed), while weakening its magnetic field makes it spin even faster (above normal speed).",
     html: `<div class="formula"><div class="math-row"><span>V<sub>o</sub> = D·V<sub>s</sub></span><span style="color:var(--muted); margin:0 6px;">|</span><span>V<sub>o</sub> =</span><span class="frac"><span class="num">V<sub>s</sub></span><span class="den">1 − D</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span>N =</span><span class="frac"><span class="num">V<sub>a</sub> − I<sub>a</sub>R<sub>a</sub></span><span class="den">K·Φ</span></span></div><div class="math-note">Left: Buck · Middle: Boost · Right: DC Motor Speed</div></div>
     <ul>
       <li><b>VSI:</b> Constant DC voltage input (needs 4 feedback diodes for R-L load).</li>
@@ -1564,7 +1564,7 @@ const NOTES = [
   {
     id: "n9", tier: "T2", years: "22, 23, 26",
     title: "Q9. Full-Wave Bridge Rectifier & IGBT vs MOSFET",
-    analogy: "The bridge flips both AC half-cycles in the same direction, delaying conduction until firing angle α.",
+    analogy: "A normal bridge rectifier turns both halves of an AC wave into pulsing DC. A Controlled Bridge Rectifier uses SCRs instead of plain diodes, so you can wait a short delay (the firing angle) before switching each half-cycle ON. Wait longer = smaller DC output voltage, which lets you smoothly control battery chargers or DC motors. As for switches: a MOSFET is super fast and great for low-voltage jobs like phone chargers, while an IGBT is slightly slower but handles huge voltages and currents like electric trains and factory motors without wasting much power.",
     html: `<div class="formula"><div class="math-row"><span style="font-size:13px; color:var(--muted);">R:</span><span>V<sub>dc</sub> =</span><span class="frac"><span class="num">V<sub>m</sub>(1 + cos α)</span><span class="den">π</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span style="font-size:13px; color:var(--muted);">RL:</span><span>V<sub>dc</sub> =</span><span class="frac"><span class="num">2V<sub>m</sub> cos α</span><span class="den">π</span></span></div></div>
     <ul>
       <li><b>Half-controlled (2 SCR + 2 diodes):</b> 1-quadrant, cheaper, always positive output.</li>
@@ -1575,7 +1575,7 @@ const NOTES = [
   {
     id: "n10", tier: "T2", years: "23, 24, 26",
     title: "Q10. Cycloconverter, Dual Converter & TRIAC",
-    analogy: "Cycloconverter steps AC frequency down in one jump. Dual converter puts two bridges back-to-back for reversible DC motors. TRIAC slices AC waves to dim bulbs and fans.",
+    analogy: "A Cycloconverter takes normal 50 Hz AC wall power and converts it directly into slower AC (for example 10 Hz) in one single step, with no battery/DC stage in between. It is used to spin giant slow motors in cement factories and ships. A Dual Converter connects two full rectifiers back-to-back across one DC motor: one rectifier spins the motor forward, the other spins it backward smoothly (great for elevators and cranes). A TRIAC is simply two SCRs pointing in opposite directions with one shared Gate, so it can control AC power in both directions: that is exactly how a ceiling fan regulator or lamp dimmer works.",
     html: `<ul>
       <li><b>Cycloconverter (1-stage AC→AC):</b> Positive group builds positive half-cycle; negative group builds negative half-cycle. Used in cement mills and ship propulsion.</li>
       <li><b>Dual converter:</b> Two full bridges back-to-back. Non-circulating (one active, dead time) or circulating (both active, α1 + α2 = 180°). Used in rolling mills, cranes, elevators.</li>
@@ -1601,7 +1601,7 @@ const NOTES = [
   {
     id: "n11", tier: "T3", years: "Dec 24 + Teacher",
     title: "Q11. Jones Chopper, VFD V/f & Opto-Isolator",
-    analogy: "Opto-isolator (MOC3021) sends ON/OFF commands using light instead of wire, keeping your 5 V microcontroller safe from 230 V AC.",
+    analogy: "A Jones Chopper is an older, tough DC chopper built with SCRs that uses a special center-tapped coil and a capacitor to force the main SCR to turn OFF when needed. A VFD (Variable Frequency Drive) controls the speed of an AC induction motor by changing its supply frequency: if you lower the frequency, you must lower the voltage in the same ratio (keep V/f constant), otherwise the motor draws too much current and overheats. An Opto-isolator (like MOC3021) puts a tiny LED on one side and a light sensor on the other inside one plastic chip, so your delicate 5 V Arduino can safely control a dangerous 230 V AC appliance using only a beam of light with zero touching wires.",
     html: `<ul>
       <li><b>Jones chopper (Dec 24):</b> Forced-commutated SCR chopper (Class D) using a tapped inductor (autotransformer), capacitor, and aux SCR T2.</li>
       <li><b>VFD constant V/f:</b> AC → Rectifier → DC link → PWM inverter → 3-phase IM. Keeping V/f fixed keeps flux and torque constant.</li>
@@ -1611,7 +1611,7 @@ const NOTES = [
   {
     id: "n12", tier: "SP", years: "Backup Syllabus",
     title: "Backup: Series/Parallel SCR, BJT Times, 3-Phase, GTO/LASCR",
-    analogy: "Fast 5-minute safety net covering the remaining syllabus lines if the examiner sets a fresh question.",
+    analogy: "If one SCR cannot handle a very high voltage, engineers connect multiple SCRs in a line (Series) so they share the voltage. If one SCR cannot handle a very high current, they connect them side-by-side (Parallel) so they share the current. A normal Power BJT takes a tiny delay time to wake up (turn ON) and clear out stored charge (turn OFF). A 3-phase rectifier simply uses 3 or 6 SCRs on industrial 3-phase power to make much smoother DC than home single-phase power. Finally, a GTO is an SCR that you CAN turn OFF with its Gate, and a LASCR is an SCR switched ON by shining light on it.",
     html: `<ul>
       <li><b>Series / Parallel SCR:</b> Series = higher voltage (parallel R &amp; RC equalisation). Parallel = higher current (small series R or inductor).</li>
       <li><b>BJT switching times (Mar 2022):</b> Turn-ON = <code>td + tr</code>. Turn-OFF = <code>ts + tf</code>.</li>
