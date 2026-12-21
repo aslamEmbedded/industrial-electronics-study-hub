@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#f7f7f5" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.json">
 <title>Industrial Electronics · Study Hub</title>
 <style>
   :root {
@@ -862,11 +863,14 @@
 </nav>
 
 <main>
-  <div class="meta-strip" aria-live="polite">
-    <span>PYQ <strong id="mPyq">0/28</strong></span>
-    <span>Predicted <strong id="mPred">0/12</strong></span>
-    <span>Long Qs <strong id="mBig">0/25</strong></span>
-    <span>Target <strong>24/60</strong></span>
+  <div class="meta-strip" aria-live="polite" style="align-items:center; justify-content:space-between;">
+    <div style="display:flex; flex-wrap:wrap; gap:6px 12px;">
+      <span>PYQ <strong id="mPyq">0/28</strong></span>
+      <span>Predicted <strong id="mPred">0/12</strong></span>
+      <span>Long Qs <strong id="mBig">0/25</strong></span>
+      <span>Target <strong>24/60</strong></span>
+    </div>
+    <button class="btn" id="shareBtn" type="button" style="min-height:34px; padding:0 10px; font-size:12.5px;">Copy progress</button>
   </div>
 
   <!-- NOTES -->
@@ -909,6 +913,10 @@
         <button class="btn btn-warn" id="quizWrongBtn" type="button">Retry wrong</button>
         <button class="btn" id="quizResetBtn" type="button">Reset set</button>
       </div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13.5px; font-weight:600; color:var(--muted); cursor:pointer;">
+        <input type="checkbox" id="hideReasonToggle" style="width:18px; height:18px; accent-color:var(--accent);">
+        Hide 1-line reason until I tap Reveal (practice recall)
+      </label>
     </div>
     <div id="quizList"></div>
   </section>
@@ -928,6 +936,7 @@
       <button class="chip" data-bf="T2">Tier 2</button>
       <button class="chip" data-bf="T3">Tier 3</button>
       <button class="chip" data-bf="NUM">Numericals (6)</button>
+      <button class="chip" data-bf="REVISE">Revise only</button>
     </div>
     <div id="bigList"></div>
   </section>
@@ -963,6 +972,20 @@
     <div class="section-head">
       <h2>Solved Maths &amp; Formulas</h2>
       <p>Every repeated numerical solved step by step, plus all key formulas.</p>
+    </div>
+
+    <div class="item" style="background:var(--surface); border:1.5px solid var(--accent);">
+      <div class="item-top">
+        <h3>Practice Random Numerical</h3>
+        <span class="tag tag-t3" id="pracType">Buck Chopper</span>
+      </div>
+      <p id="pracQ" style="font-weight:700; margin:6px 0 10px 0;"></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="number" step="any" id="pracInput" placeholder="Enter answer" aria-label="Enter numerical answer" style="flex:1; min-width:140px; min-height:44px; padding:0 12px; border:1.5px solid var(--line); border-radius:var(--radius-sm); background:var(--surface-sub); color:var(--ink); font-size:15px; font-weight:700; font-family:inherit;">
+        <button class="btn btn-accent" id="pracCheckBtn" type="button">Check</button>
+        <button class="btn" id="pracNewBtn" type="button">New Q</button>
+      </div>
+      <div id="pracResult" class="reason" style="margin-top:10px;"></div>
     </div>
 
     <div class="item" style="background:var(--accent-soft); border-color:var(--accent); padding:10px 13px;">
@@ -2137,7 +2160,7 @@ function renderQuiz(onlyWrong = false) {
           }).join("")}
         </div>
         <div class="reason ${done ? "show" : ""}">
-          <div><b>1-line reason:</b> ${it.reason}</div>
+          ${done && document.getElementById("hideReasonToggle")?.checked ? `<button class="btn" type="button" style="min-height:36px; font-size:13px; margin-bottom:6px;" onclick="this.nextElementSibling.classList.toggle('hidden'); this.remove();">Reveal 1-line reason</button><div class="hidden"><b>1-line reason:</b> ${it.reason}</div>` : `<div><b>1-line reason:</b> ${it.reason}</div>`}
           <a class="gpt-link" href="${gptUrl(`MCQ: ${it.q} Correct answer: ${it.opts[it.ans]}. Also briefly explain why the other options are wrong.`)}" target="_blank" rel="noopener noreferrer">Ask ChatGPT to explain deeply</a>
         </div>
       </div>
@@ -2172,14 +2195,19 @@ document.getElementById("quizResetBtn").onclick = () => {
   save();
   renderQuiz(false);
 };
+document.getElementById("hideReasonToggle").onchange = () => renderQuiz(false);
 
 // Render Big Questions
 function renderBig() {
   const q = document.getElementById("bigSearch").value.trim().toLowerCase();
-  const list = BIG_QS.filter(b => (bigFilter === "all" || b.tier === bigFilter) && (!q || (b.q + b.a).toLowerCase().includes(q)));
+  const list = BIG_QS.filter(b => {
+    const matchFilter = bigFilter === "all" || (bigFilter === "REVISE" ? state.big[b.id] === "revise" : b.tier === bigFilter);
+    return matchFilter && (!q || (b.q + b.a).toLowerCase().includes(q));
+  });
   const el = document.getElementById("bigList");
   if (!list.length) {
-    el.innerHTML = `<div class="empty-state">No questions match "${q}".<br><button class="btn" style="margin-top:8px;" onclick="document.getElementById('bigSearch').value='';renderBig();">Clear search</button></div>`;
+    const msg = bigFilter === "REVISE" ? "No questions marked 'Revise later' yet." : `No questions match "${q}".`;
+    el.innerHTML = `<div class="empty-state">${msg}<br><button class="btn" style="margin-top:8px;" onclick="document.getElementById('bigSearch').value=''; bigFilter='all'; document.querySelectorAll('#bigChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.bf==='all')); renderBig();">Show all</button></div>`;
     return;
   }
   el.innerHTML = list.map(b => {
@@ -2329,6 +2357,80 @@ document.querySelectorAll(".solved-card").forEach(card => {
   a.textContent = "Ask ChatGPT to solve & explain";
   card.appendChild(a);
 });
+
+// Copy progress share button (WhatsApp-friendly)
+document.getElementById("shareBtn").onclick = async () => {
+  const pOk = PYQ_MCQS.filter(q => state.pyq[q.id] === q.ans).length;
+  const rOk = PRED_MCQS.filter(q => state.pred[q.id] === q.ans).length;
+  const bOk = BIG_QS.filter(q => state.big[q.id] === "ok").length;
+  const txt = `IE 5th Sem Prep: ${pOk}/${PYQ_MCQS.length} PYQ · ${rOk}/${PRED_MCQS.length} Predicted · ${bOk}/${BIG_QS.length} Long Qs\nTry it: ${location.href}`;
+  try {
+    await navigator.clipboard.writeText(txt);
+    const btn = document.getElementById("shareBtn");
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = "Copy progress", 1600);
+  } catch {
+    prompt("Copy your progress:", txt);
+  }
+};
+
+// Interactive random numerical practice generator
+let currentPrac = null;
+function newPracticeNum() {
+  const type = Math.floor(Math.random() * 4);
+  const res = document.getElementById("pracResult");
+  res.classList.remove("show");
+  document.getElementById("pracInput").value = "";
+  if (type === 0) {
+    const vs = [100, 120, 200, 220, 240, 300][Math.floor(Math.random() * 6)];
+    const d = [0.25, 0.4, 0.5, 0.6, 0.75][Math.floor(Math.random() * 5)];
+    const f = [1, 2, 4, 5][Math.floor(Math.random() * 4)];
+    const vo = Math.round(vs * d);
+    const tMs = 1 / f;
+    const ton = +(d * tMs).toFixed(3);
+    currentPrac = { type: "Step-Down Chopper", ans: ton, unit: "ms", q: `Input Vs = ${vs} V, Output Vo = ${vo} V, frequency f = ${f} kHz. Find ON time Ton (in ms).`, steps: `T = 1/${f} = ${tMs} ms · D = ${vo}/${vs} = ${d} · Ton = D × T = ${ton} ms` };
+  } else if (type === 1) {
+    const vs = [100, 150, 200, 220][Math.floor(Math.random() * 4)];
+    const mult = [2, 2.5, 3, 4][Math.floor(Math.random() * 4)];
+    const vo = vs * mult;
+    const d = +(1 - 1 / mult).toFixed(3);
+    currentPrac = { type: "Step-Up Chopper", ans: d, unit: "", q: `Input Vs = ${vs} V, Output Vo = ${vo} V. Find duty ratio D (decimal, e.g. 0.5).`, steps: `1 − D = Vs/Vo = ${vs}/${vo} = ${(1 / mult).toFixed(3)} → D = ${d}` };
+  } else if (type === 2) {
+    const vfl = [5, 9, 10, 12, 15, 20][Math.floor(Math.random() * 6)];
+    const diff = [0.2, 0.3, 0.4, 0.5, 0.6][Math.floor(Math.random() * 5)];
+    const vnl = +(vfl + diff).toFixed(1);
+    const reg = +((diff / vfl) * 100).toFixed(2);
+    currentPrac = { type: "% Voltage Regulation", ans: reg, unit: "%", q: `Full-load = ${vfl} V, No-load = ${vnl} V. Find % voltage regulation.`, steps: `% Reg = (${vnl} − ${vfl}) ÷ ${vfl} × 100 = ${reg}%` };
+  } else {
+    const p = [20, 25, 40, 50][Math.floor(Math.random() * 4)];
+    const tj = [125, 150][Math.floor(Math.random() * 2)];
+    const ta = [25, 35, 40][Math.floor(Math.random() * 3)];
+    const jc = 0.5, cs = 0.2;
+    const sa = +(((tj - ta) / p) - jc - cs).toFixed(2);
+    currentPrac = { type: "Heat Sink Design", ans: sa, unit: "°C/W", q: `P = ${p} W, Tj = ${tj} °C, Ta = ${ta} °C, θjc = 0.5, θcs = 0.2 °C/W. Find required θsa (°C/W).`, steps: `θja = (${tj} − ${ta})/${p} = ${((tj - ta) / p).toFixed(2)} °C/W → θsa = ${sa} °C/W` };
+  }
+  document.getElementById("pracType").textContent = currentPrac.type;
+  document.getElementById("pracQ").textContent = currentPrac.q;
+}
+document.getElementById("pracNewBtn").onclick = newPracticeNum;
+document.getElementById("pracCheckBtn").onclick = () => {
+  const val = parseFloat(document.getElementById("pracInput").value);
+  const res = document.getElementById("pracResult");
+  res.classList.add("show");
+  if (Number.isNaN(val)) {
+    res.innerHTML = `Please type a number first.`;
+    return;
+  }
+  const ok = Math.abs(val - currentPrac.ans) <= Math.max(0.05, Math.abs(currentPrac.ans) * 0.03);
+  res.style.background = ok ? "var(--ok-soft)" : "var(--bad-soft)";
+  res.innerHTML = `<b>${ok ? "Correct!" : "Close, check the steps:"}</b> Answer = <b>${currentPrac.ans} ${currentPrac.unit}</b><br>${currentPrac.steps}`;
+};
+newPracticeNum();
+
+// Register offline service worker (PWA)
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
 
 // Boot
 renderLearn();
