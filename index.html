@@ -389,16 +389,79 @@
   .analogy b { color: var(--accent); font-weight: 800; }
 
   .formula {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 14px;
-    font-weight: 700;
     background: var(--surface-sub);
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    padding: 9px 11px;
-    margin: 8px 0;
+    padding: 12px 14px;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
     overflow-x: auto;
+  }
+
+  .math-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .math-row sub, .math-row sup {
+    font-size: 0.68em;
+    font-weight: 700;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+
+  .frac .num {
+    padding: 0 6px 3px 6px;
+    border-bottom: 2px solid var(--ink);
+    text-align: center;
     white-space: nowrap;
+  }
+
+  .frac .den {
+    padding: 3px 6px 0 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .math-note {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .eq-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    margin-bottom: 10px;
+  }
+
+  .eq-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
   }
 
   .item p { margin: 7px 0; font-size: 15.5px; font-weight: 500; }
@@ -795,28 +858,145 @@
   <section class="panel" id="panel-sheet">
     <div class="section-head">
       <h2>Formulas &amp; Quick Sheet</h2>
-      <p>Final 10-minute review before entering the exam hall.</p>
+      <p>Clean stacked equations for fast last-minute revision.</p>
     </div>
-    <div class="item">
-      <h3>Key Formulas</h3>
-      <div class="table-wrap">
-        <table>
-          <tr><th>Topic</th><th>Formula</th><th>Note</th></tr>
-          <tr><td>SCR 2-transistor</td><td><code>IA = (α2·IG + ICBO1 + ICBO2) / [1 − (α1 + α2)]</code></td><td>ON when α1 + α2 → 1</td></tr>
-          <tr><td>Latching vs Holding</td><td><code>IL &gt; IH</code> (≈ 2 to 3 × IH)</td><td>IL turns ON, IH stays ON</td></tr>
-          <tr><td>Diode recovery</td><td><code>trr = ta + tb</code>, <code>S = tb / ta</code></td><td>S ≈ 1 is soft</td></tr>
-          <tr><td>Heat sink</td><td><code>θsa = (Tj − Ta)/P − θjc − θcs</code></td><td>Unit: °C/W</td></tr>
-          <tr><td>UJT frequency</td><td><code>f ≈ 1 / [R·C·ln(1/(1 − η))]</code></td><td>Larger RC = larger α</td></tr>
-          <tr><td>Half-wave rectifier</td><td><code>Vdc = Vm(1 + cos α) / (2π)</code></td><td>Vm = √2 × Vrms</td></tr>
-          <tr><td>Full-wave rectifier</td><td><code>Vdc = Vm(1 + cos α) / π</code></td><td>RL cont: 2Vm·cos α / π</td></tr>
-          <tr><td>Buck chopper</td><td><code>Vo = D × Vs</code>, <code>D = Ton / T</code></td><td>Vo &lt; Vs</td></tr>
-          <tr><td>Boost chopper</td><td><code>Vo = Vs / (1 − D)</code></td><td>Vo &gt; Vs</td></tr>
-          <tr><td>% Regulation</td><td><code>[(V_NL − V_FL) / V_FL] × 100</code></td><td>Divide by full load</td></tr>
-          <tr><td>DC motor speed</td><td><code>N = (Va − Ia·Ra) / (K·Φ)</code></td><td>Va below, Φ above base</td></tr>
-          <tr><td>VFD constant V/f</td><td><code>Ns = 120f / P</code>, <code>V1/f1 = V2/f2</code></td><td>Constant flux &amp; torque</td></tr>
-        </table>
+
+    <div class="eq-card">
+      <div class="eq-title">1. SCR Two-Transistor Model (Anode Current)</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span>I<sub>A</sub> =</span>
+          <span class="frac">
+            <span class="num">α<sub>2</sub>I<sub>G</sub> + I<sub>CBO1</sub> + I<sub>CBO2</sub></span>
+            <span class="den">1 − (α<sub>1</sub> + α<sub>2</sub>)</span>
+          </span>
+        </div>
+        <div class="math-note">Turns ON when α<sub>1</sub> + α<sub>2</sub> → 1 (denominator becomes 0)</div>
       </div>
     </div>
+
+    <div class="eq-card">
+      <div class="eq-title">2. Latching vs Holding Current (SCR)</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row"><span>I<sub>L</sub> &gt; I<sub>H</sub> &nbsp;&nbsp; (usually I<sub>L</sub> ≈ 2 to 3 × I<sub>H</sub>)</span></div>
+        <div class="math-note">I<sub>L</sub> = min current to turn ON · I<sub>H</sub> = min current to stay ON</div>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">3. Power Diode Reverse Recovery &amp; Softness Factor</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span>t<sub>rr</sub> = t<sub>a</sub> + t<sub>b</sub></span>
+          <span style="color:var(--muted); margin:0 8px;">|</span>
+          <span>S =</span>
+          <span class="frac"><span class="num">t<sub>b</sub></span><span class="den">t<sub>a</sub></span></span>
+        </div>
+        <div class="math-note">Q<sub>rr</sub> = ½ × I<sub>RM</sub> × t<sub>rr</sub> · S ≈ 1 means soft and safe recovery</div>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">4. Thermal Resistance &amp; Heat Sink Design</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span>θ<sub>sa</sub> =</span>
+          <span class="frac"><span class="num">T<sub>j</sub> − T<sub>a</sub></span><span class="den">P</span></span>
+          <span>− (θ<sub>jc</sub> + θ<sub>cs</sub>)</span>
+        </div>
+        <div class="math-note">Unit: °C/W · P = power loss in watts · T<sub>j</sub> ≈ 125 °C max</div>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">5. UJT Triggering Oscillation Frequency</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span>f ≈</span>
+          <span class="frac">
+            <span class="num">1</span>
+            <span class="den">R · C · ln<span style="font-weight:400;">(</span><span class="frac" style="font-size:0.85em;"><span class="num">1</span><span class="den">1 − η</span></span><span style="font-weight:400;">)</span></span>
+          </span>
+        </div>
+        <div class="math-note">Peak voltage V<sub>P</sub> = η · V<sub>BB</sub> + 0.7 V · Bigger R or C = later firing angle α</div>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">6. 1-Phase Half-Wave Controlled Rectifier (R Load)</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span>V<sub>dc</sub> =</span>
+          <span class="frac"><span class="num">V<sub>m</sub> (1 + cos α)</span><span class="den">2π</span></span>
+        </div>
+        <div class="math-note">First convert: V<sub>m</sub> = √2 × V<sub>rms</sub> · I<sub>dc</sub> = V<sub>dc</sub> ÷ R</div>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">7. 1-Phase Full-Wave Controlled Rectifier</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span style="font-size:13px; color:var(--muted);">R load:</span>
+          <span>V<sub>dc</sub> =</span>
+          <span class="frac"><span class="num">V<sub>m</sub> (1 + cos α)</span><span class="den">π</span></span>
+        </div>
+        <div class="math-row" style="margin-top:6px;">
+          <span style="font-size:13px; color:var(--muted);">RL cont:</span>
+          <span>V<sub>dc</sub> =</span>
+          <span class="frac"><span class="num">2 V<sub>m</sub> cos α</span><span class="den">π</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">8. Choppers (DC-to-DC Converters)</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span style="font-size:13px; color:var(--muted);">Step-down:</span>
+          <span>V<sub>o</sub> = D × V<sub>s</sub></span>
+          <span style="color:var(--muted); margin:0 6px;">|</span>
+          <span>D =</span>
+          <span class="frac"><span class="num">T<sub>on</sub></span><span class="den">T</span></span>
+        </div>
+        <div class="math-row" style="margin-top:6px;">
+          <span style="font-size:13px; color:var(--muted);">Step-up:</span>
+          <span>V<sub>o</sub> =</span>
+          <span class="frac"><span class="num">V<sub>s</sub></span><span class="den">1 − D</span></span>
+        </div>
+        <div class="math-note">T = 1 ÷ f · T<sub>off</sub> = T − T<sub>on</sub></div>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">9. Percentage Voltage Regulation</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span>% Reg =</span>
+          <span class="frac">
+            <span class="num">V<sub>no-load</sub> − V<sub>full-load</sub></span>
+            <span class="den">V<sub>full-load</sub></span>
+          </span>
+          <span>× 100</span>
+        </div>
+        <div class="math-note">Always divide by FULL-LOAD voltage · Smaller % = better regulator</div>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">10. DC Motor &amp; AC Motor (VFD V/f Control)</div>
+      <div class="formula" style="margin:4px 0 0 0;">
+        <div class="math-row">
+          <span>N =</span>
+          <span class="frac"><span class="num">V<sub>a</sub> − I<sub>a</sub> R<sub>a</sub></span><span class="den">K · Φ</span></span>
+          <span style="color:var(--muted); margin:0 8px;">|</span>
+          <span>N<sub>s</sub> =</span>
+          <span class="frac"><span class="num">120 f</span><span class="den">P</span></span>
+        </div>
+        <div class="math-note">VFD rule: V<sub>1</sub> ÷ f<sub>1</sub> = V<sub>2</sub> ÷ f<sub>2</sub> (keeps flux and torque constant)</div>
+      </div>
+    </div>
+
     <div class="item">
       <h3>Power Devices Quick ID</h3>
       <div class="table-wrap">
@@ -930,7 +1110,7 @@ const NOTES = [
       <li><b>Forward conduction (ON):</b> Gate pulse turns SCR ON cleanly (~1 V drop).</li>
       <li><b>IL vs IH:</b> IL turns ON and stays ON after gate pulse ends. IH keeps an ON SCR conducting.</li>
     </ul>
-    <div class="formula">IL &gt; IH (usually IL ≈ 2 to 3 × IH)</div>
+    <div class="formula"><div class="math-row"><span>I<sub>L</sub> &gt; I<sub>H</sub></span></div><div class="math-note">Usually I<sub>L</sub> ≈ 2 to 3 × I<sub>H</sub></div></div>
     <div class="svg-box"><svg viewBox="0 0 280 182" width="260" xmlns="http://www.w3.org/2000/svg">
       <line x1="20" y1="112" x2="265" y2="112" stroke="#141413" stroke-width="1.4"/>
       <line x1="118" y1="12" x2="118" y2="174" stroke="#141413" stroke-width="1.4"/>
@@ -956,7 +1136,7 @@ const NOTES = [
       <li>Collector of T1 feeds Base of T2. Collector of T2 feeds Base of T1.</li>
       <li><code>IA = IC1 + IC2 = α1·IA + α2(IA + IG) + ICBO1 + ICBO2</code>.</li>
     </ul>
-    <div class="formula">IA = (α2·IG + ICBO1 + ICBO2) / [1 − (α1 + α2)]</div>
+    <div class="formula"><div class="math-row"><span>I<sub>A</sub> =</span><span class="frac"><span class="num">α<sub>2</sub>I<sub>G</sub> + I<sub>CBO1</sub> + I<sub>CBO2</sub></span><span class="den">1 − (α<sub>1</sub> + α<sub>2</sub>)</span></span></div></div>
     <p><b>Turn-ON condition:</b> When <code>α1 + α2 → 1</code>, denominator approaches 0 and IA rises sharply (SCR latches ON).</p>`
   },
   {
@@ -983,7 +1163,7 @@ const NOTES = [
       <li>C charges via R to <code>VP = η·VBB + 0.7 V</code>.</li>
       <li>UJT conducts, discharging C through R1 to produce a sharp positive gate pulse.</li>
     </ul>
-    <div class="formula">f ≈ 1 / [R·C·ln(1 / (1 − η))]</div>`
+    <div class="formula"><div class="math-row"><span>f ≈</span><span class="frac"><span class="num">1</span><span class="den">R·C·ln(1 / (1 − η))</span></span></div></div>`
   },
   {
     id: "n5", tier: "T1", years: "22, 23, 24, 26",
@@ -999,7 +1179,7 @@ const NOTES = [
     id: "n6", tier: "T1", years: "23, 24, 26",
     title: "Q6. Thermal Resistance, Heat Sink, Snubber & MOV",
     analogy: "Thermal resistance opposes heat just like electrical resistance opposes current. Fins remove heat by conduction and convection.",
-    html: `<div class="formula">θ = (T1 − T2) / P (°C/W) | θsa = (Tj − Ta)/P − θjc − θcs</div>
+    html: `<div class="formula"><div class="math-row"><span>θ =</span><span class="frac"><span class="num">T<sub>1</sub> − T<sub>2</sub></span><span class="den">P</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span>θ<sub>sa</sub> =</span><span class="frac"><span class="num">T<sub>j</sub> − T<sub>a</sub></span><span class="den">P</span></span><span>− θ<sub>jc</sub> − θ<sub>cs</sub></span></div><div class="math-note">Unit: °C/W</div></div>
     <ul>
       <li><b>RC Snubber (parallel):</b> Limits <code>dv/dt</code> to stop false triggering.</li>
       <li><b>Inductor (series):</b> Limits <code>di/dt</code> to stop junction hot-spots.</li>
@@ -1020,7 +1200,7 @@ const NOTES = [
     id: "n8", tier: "T1", years: "23, 24, 26",
     title: "Q8. Chopper, Inverter (VSI/CSI) & DC Motor Control",
     analogy: "Chopper switches DC rapidly ON/OFF to control average voltage. Inverter turns DC into AC. On a DC motor, lower Va slows below base speed; weaker flux speeds above base speed.",
-    html: `<div class="formula">Buck: Vo = D·Vs | Boost: Vo = Vs/(1−D) | N = (Va − Ia·Ra)/(K·Φ)</div>
+    html: `<div class="formula"><div class="math-row"><span>V<sub>o</sub> = D·V<sub>s</sub></span><span style="color:var(--muted); margin:0 6px;">|</span><span>V<sub>o</sub> =</span><span class="frac"><span class="num">V<sub>s</sub></span><span class="den">1 − D</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span>N =</span><span class="frac"><span class="num">V<sub>a</sub> − I<sub>a</sub>R<sub>a</sub></span><span class="den">K·Φ</span></span></div><div class="math-note">Left: Buck · Middle: Boost · Right: DC Motor Speed</div></div>
     <ul>
       <li><b>VSI:</b> Constant DC voltage input (needs 4 feedback diodes for R-L load).</li>
       <li><b>CSI:</b> Constant DC current input (short-circuit safe, no feedback diodes).</li>
@@ -1032,7 +1212,7 @@ const NOTES = [
     id: "n9", tier: "T2", years: "22, 23, 26",
     title: "Q9. Full-Wave Bridge Rectifier & IGBT vs MOSFET",
     analogy: "The bridge flips both AC half-cycles in the same direction, delaying conduction until firing angle α.",
-    html: `<div class="formula">R Load: Vdc = Vm(1 + cos α)/π | RL cont: 2Vm·cos α/π</div>
+    html: `<div class="formula"><div class="math-row"><span style="font-size:13px; color:var(--muted);">R:</span><span>V<sub>dc</sub> =</span><span class="frac"><span class="num">V<sub>m</sub>(1 + cos α)</span><span class="den">π</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span style="font-size:13px; color:var(--muted);">RL:</span><span>V<sub>dc</sub> =</span><span class="frac"><span class="num">2V<sub>m</sub> cos α</span><span class="den">π</span></span></div></div>
     <ul>
       <li><b>Half-controlled (2 SCR + 2 diodes):</b> 1-quadrant, cheaper, always positive output.</li>
       <li><b>Full-controlled (4 SCRs):</b> 2-quadrant, can invert when α &gt; 90°.</li>
