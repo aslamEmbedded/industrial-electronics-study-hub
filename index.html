@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industrial Electronics (ETCE/DIE/S5) — Explain &amp; Mock Exam Hub</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --t1: #dc2626;
+    --t1-soft: #fef2f2;
+    --t2: #d97706;
+    --t2-soft: #fffbeb;
+    --t3: #2563eb;
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #60a5fa;
+    --primary-soft: #1e3a5f;
+    --t1: #f87171;
+    --t1-soft: #3b1212;
+    --t2: #fbbf24;
+    --t2-soft: #3b2a08;
+    --t3: #60a5fa;
+    --ok: #4ade80;
+    --ok-soft: #0f2f1c;
+    --bad: #f87171;
+    --bad-soft: #3b1212;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .topbar {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+  .brand small { color: var(--muted); font-size: 11.5px; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-stat {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--border);
+  }
+  nav.tabs {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 12px 8px 12px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--primary); }
+  .tab-btn.active {
+    background: #1d4ed8;
+    color: #fff;
+    border-color: #1d4ed8;
+  }
+  main {
+    max-width: 1120px;
+    margin: 16px auto 48px auto;
+    padding: 0 16px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .btn-primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .btn-primary:hover { background: #1e40af; }
+  .btn-ok { background: #15803d; color: #fff; border-color: #15803d; }
+  .btn-warn { background: #d97706; color: #fff; border-color: #d97706; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 17px;
+    margin-bottom: 13px;
+    box-shadow: var(--shadow);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 13px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 11px; margin-bottom: 14px; }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+  .stat-box .big { font-size: 26px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+  .stat-box .lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+  .b-t1 { background: #dc2626; color: #fff; }
+  .b-t2 { background: #d97706; color: #fff; }
+  .b-t3 { background: #2563eb; color: #fff; }
+  .b-sp { background: #7c3aed; color: #fff; }
+  .b-year { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  input[type="search"], textarea, select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  input[type="search"] { flex: 1; min-width: 210px; }
+
+  .analogy {
+    background: var(--ok-soft);
+    border-left: 4px solid var(--ok);
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    margin: 8px 0;
+  }
+  .formula-box {
+    background: var(--surface-2);
+    border: 1.5px dashed var(--primary);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    margin: 8px 0;
+  }
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    margin: 8px 0;
+  }
+  .svg-wrap svg { max-width: 100%; height: auto; }
+  .tip-box {
+    background: var(--primary-soft);
+    border-left: 4px solid var(--primary);
+    padding: 7px 11px;
+    border-radius: 0 6px 6px 0;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  /* Quiz styles */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 17px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .q-title { font-size: 14.5px; font-weight: 700; margin: 6px 0 10px 0; }
+  .opts { display: grid; gap: 7px; }
+  .opt-btn {
+    text-align: left;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-btn.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--text); font-weight: 700; }
+  .opt-btn.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--text); }
+  .reason-reveal {
+    display: none;
+    margin-top: 9px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    border-left: 4px solid var(--primary);
+    font-size: 12.8px;
+  }
+  .reason-reveal.show { display: block; }
+  .progress-bar {
+    height: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 6px 0 12px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1d4ed8, #16a34a);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 8px 0; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #1e293b; color: #fff; }
+  tr:nth-child(even) td { background: var(--surface-2); }
+
+  /* Accordions */
+  .big-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .big-body { display: none; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .big-body.open { display: block; }
+  .timer-pill {
+    font-family: Consolas, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #4ade80;
+  }
+  .hidden { display: none !important; }
+  @media (max-width: 640px) {
+    .topbar { padding: 8px 12px; }
+    .brand h1 { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">IE</div>
+      <div>
+        <h1>Industrial Electronics — Explain &amp; Mock Hub</h1>
+        <small>WBSCT&amp;VE&amp;SD • ETCE/DIE/S5 • Pass Mark: 24/60 External</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill-stat" id="globalProgress">Progress: 0%</span>
+      <button class="btn" id="themeToggle" title="Toggle Dark/Light Mode">🌙 Dark</button>
+    </div>
+  </div>
+  <nav class="tabs" id="navTabs">
+    <button class="tab-btn active" data-tab="explain">📘 Explain (Simple English)</button>
+    <button class="tab-btn" data-tab="pyq">✅ 28 PYQ MCQs</button>
+    <button class="tab-btn" data-tab="predicted">🔮 12 Predicted MCQs</button>
+    <button class="tab-btn" data-tab="bigq">📝 Big Questions + Numericals</button>
+    <button class="tab-btn" data-tab="mock">⏱️ 60-Mark Mock Exam</button>
+    <button class="tab-btn" data-tab="cheat">⚡ 1-Page Cheat Sheet</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Overview mini-dashboard -->
+  <div class="grid-4" id="dashboardStats">
+    <div class="stat-box"><div class="big" id="statPyq">0/28</div><div class="lbl">PYQ MCQs Mastered</div></div>
+    <div class="stat-box" style="border-top-color:#7c3aed;"><div class="big" id="statPred" style="color:#7c3aed;">0/12</div><div class="lbl">Predicted MCQs Mastered</div></div>
+    <div class="stat-box" style="border-top-color:#15803d;"><div class="big" id="statBig" style="color:#15803d;">0/25</div><div class="lbl">Big Qs &amp; Numericals Done</div></div>
+    <div class="stat-box" style="border-top-color:#dc2626;"><div class="big" style="color:#dc2626;">24/60</div><div class="lbl">External Pass Target</div></div>
+  </div>
+
+  <!-- TAB 1: EXPLAIN -->
+  <section class="panel active" id="tab-explain">
+    <div class="controls">
+      <input type="search" id="explainSearch" placeholder="Search any topic (e.g. SCR, UJT, SMPS, chopper, TRIAC, cycloconverter, opto)...">
+      <button class="btn btn-primary" data-efilter="all">All</button>
+      <button class="btn" data-efilter="T1">★ Tier 1 (3/3)</button>
+      <button class="btn" data-efilter="T2">● Tier 2 (2/3)</button>
+      <button class="btn" data-efilter="T3">○ Tier 3 / Teacher</button>
+      <button class="btn" data-efilter="SP">🛡 Surprise-Proof</button>
+    </div>
+    <div id="explainList"></div>
+  </section>
+
+  <!-- TAB 2: 28 PYQ MCQs -->
+  <section class="panel" id="tab-pyq">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong>All 28 Repeated Group A MCQs (Mar 2022, Mar 2023, Dec 2024, Jan 2026)</strong><br>
+          <small style="color:var(--muted);">Remember: In the exam, <strong>1 mark = option</strong> + <strong>1 mark = 1-line reason</strong>. Click an option to see the exact reason!</small>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn" id="pyqShuffle">🔀 Shuffle</button>
+          <button class="btn btn-warn" id="pyqRetryWrong">🔁 Retry Wrong Only</button>
+          <button class="btn" id="pyqReset">↺ Reset</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="pyqBar"></div></div>
+      <div style="font-size:13px; font-weight:700;" id="pyqScoreText">Score: 0 / 28 answered</div>
+    </div>
+    <div id="pyqList"></div>
+  </section>
+
+  <!-- TAB 3: 12 PREDICTED MCQs -->
+  <section class="panel" id="tab-predicted">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong>12 High-Probability Predicted MCQs (Fresh / Unasked Syllabus Areas)</strong><br>
+          <small style="color:var(--muted);">Covers series/parallel SCR, Power BJT switching, 3-φ rectifier, LASCR, Jones chopper, V/f control, opto-isolator &amp; more.</small>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn" id="predShuffle">🔀 Shuffle</button>
+          <button class="btn" id="predReset">↺ Reset</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="predBar"></div></div>
+      <div style="font-size:13px; font-weight:700;" id="predScoreText">Score: 0 / 12 answered</div>
+    </div>
+    <div id="predList"></div>
+  </section>
+
+  <!-- TAB 4: BIG QUESTIONS + NUMERICALS -->
+  <section class="panel" id="tab-bigq">
+    <div class="controls">
+      <input type="search" id="bigSearch" placeholder="Search big questions or numericals (e.g. commutation, rectifier, heat sink, regulation)...">
+      <button class="btn btn-primary" data-bfilter="all">All (25)</button>
+      <button class="btn" data-bfilter="T1">★ Tier 1</button>
+      <button class="btn" data-bfilter="T2">● Tier 2</button>
+      <button class="btn" data-bfilter="T3">○ Tier 3 / Backup</button>
+      <button class="btn" data-bfilter="NUM">🧮 Numericals (6)</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:-6px;">Try recalling the answer in your head first, then click the question to reveal the model answer and mark <strong>Got it ✅</strong> or <strong>Revise 🔁</strong>.</p>
+    <div id="bigList"></div>
+  </section>
+
+  <!-- TAB 5: 60-MARK MOCK EXAM -->
+  <section class="panel" id="tab-mock">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:18px;">Real Exam Simulator (60 Marks)</h2>
+          <small style="color:var(--muted);">Generates <strong>15 random Group A MCQs</strong> (pick any 10 × 2 = 20m) + <strong>9 random Group B questions</strong> (pick any 5 × 8 = 40m).</small>
+        </div>
+        <div class="timer-pill" id="mockTimer">02:30:00</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button class="btn btn-primary" id="genMockBtn">🎲 Generate New Mock Paper</button>
+        <button class="btn btn-ok" id="timerStartBtn">▶ Start Timer</button>
+        <button class="btn" id="timerPauseBtn">⏸ Pause</button>
+        <button class="btn" id="timerQuickBtn">⚡ 30-Min Drill</button>
+        <button class="btn btn-warn" id="gradeMockBtn">📊 Check MCQ Score</button>
+      </div>
+    </div>
+    <div id="mockResult" class="card hidden"></div>
+    <div id="mockContainer"></div>
+  </section>
+
+  <!-- TAB 6: CHEAT SHEET -->
+  <section class="panel" id="tab-cheat">
+    <div class="card">
+      <h2 style="margin-top:0;">Last-Night Formula Sheet</h2>
+      <table>
+        <tr><th>Topic</th><th>Formula</th><th>Exam Watch-Out</th></tr>
+        <tr><td><strong>SCR 2-Transistor Anode Current</strong></td><td><code>IA = (α2·IG + ICBO1 + ICBO2) / [1 − (α1 + α2)]</code></td><td>Turns ON when <code>α1 + α2 → 1</code></td></tr>
+        <tr><td><strong>Latching vs Holding Current</strong></td><td><code>IL &gt; IH</code> (<code>IL ≈ 2–3 × IH</code>)</td><td><code>IL</code> = turn ON, <code>IH</code> = stay ON</td></tr>
+        <tr><td><strong>Reverse Recovery &amp; Softness</strong></td><td><code>trr = ta + tb</code> &nbsp;|&nbsp; <code>S = tb / ta</code></td><td><code>S ≈ 1</code> is soft &amp; safe</td></tr>
+        <tr><td><strong>Thermal Resistance / Heat Sink</strong></td><td><code>θsa = (Tj − Ta)/P − θjc − θcs</code></td><td>Unit: <code>°C/W</code></td></tr>
+        <tr><td><strong>UJT Frequency</strong></td><td><code>f ≈ 1 / [R·C·ln(1/(1 − η))]</code></td><td>Bigger RC = larger firing angle <code>α</code></td></tr>
+        <tr><td><strong>1-φ Half-Wave Rectifier (R)</strong></td><td><code>Vdc = Vm(1 + cos α) / (2π)</code></td><td><code>Vm = √2 × Vrms</code></td></tr>
+        <tr><td><strong>1-φ Full-Wave Rectifier (R)</strong></td><td><code>Vdc = Vm(1 + cos α) / π</code></td><td>RL continuous: <code>2Vm·cos α / π</code></td></tr>
+        <tr><td><strong>Step-Down Chopper (Buck)</strong></td><td><code>Vo = D × Vs</code> &nbsp;|&nbsp; <code>D = Ton/T, T = 1/f</code></td><td>Always <code>Vo &lt; Vs</code></td></tr>
+        <tr><td><strong>Step-Up Chopper (Boost)</strong></td><td><code>Vo = Vs / (1 − D)</code></td><td>Always <code>Vo &gt; Vs</code></td></tr>
+        <tr><td><strong>% Voltage Regulation</strong></td><td><code>[(V_NL − V_FL) / V_FL] × 100</code></td><td>Divide by <strong>FULL load</strong>!</td></tr>
+        <tr><td><strong>DC Motor Speed</strong></td><td><code>N = (Va − Ia·Ra) / (K·Φ)</code></td><td><code>Va</code> = below base, <code>Φ</code> = above base</td></tr>
+        <tr><td><strong>VFD Constant V/f</strong></td><td><code>Ns = 120f / P</code> &nbsp;|&nbsp; <code>V1/f1 = V2/f2</code></td><td>Keeps flux &amp; torque constant</td></tr>
+      </table>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">Power Devices Quick-ID</h3>
+        <table>
+          <tr><th>Device</th><th>Terminals</th><th>Control</th><th>Direction</th></tr>
+          <tr><td><strong>Power Diode</strong></td><td>2 (A, K)</td><td>None</td><td>1-way</td></tr>
+          <tr><td><strong>Power BJT</strong></td><td>3 (B, C, E)</td><td>Current</td><td>1-way</td></tr>
+          <tr><td><strong>MOSFET</strong></td><td>3 (G, D, S)</td><td>Voltage (fast)</td><td>1-way*</td></tr>
+          <tr><td><strong>IGBT</strong></td><td>3 (G, C, E)</td><td>Voltage (high V)</td><td>1-way</td></tr>
+          <tr><td><strong>SCR</strong></td><td>3 (A, K, G)</td><td>Gate current</td><td>1-way</td></tr>
+          <tr><td><strong>GTO</strong></td><td>3 (A, K, G)</td><td>Gate ON &amp; OFF</td><td>1-way</td></tr>
+          <tr><td><strong>SCS</strong></td><td>4 (A, K, GA, GK)</td><td>Dual gate</td><td>1-way</td></tr>
+          <tr><td><strong>DIAC</strong></td><td>2 (MT1, MT2)</td><td>Breakover (~30V)</td><td><strong>2-way</strong></td></tr>
+          <tr><td><strong>TRIAC</strong></td><td>3 (MT1, MT2, G)</td><td>Gate pulse</td><td><strong>2-way</strong></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">5-Point Exam Hall Checklist</h3>
+        <ol>
+          <li><strong>Group A:</strong> Always write a <strong>1-line reason</strong> for each MCQ (worth 10 free marks!).</li>
+          <li><strong>Draw clean pencil diagrams</strong> in Group B — labeled diagrams earn guaranteed marks.</li>
+          <li><strong>Use tables</strong> for comparisons (<em>IGBT vs MOSFET</em>, <em>SMPS vs Linear</em>, <em>Online vs Offline UPS</em>, <em>VSI vs CSI</em>, <em>Half vs Full control</em>).</li>
+          <li><strong>Write units</strong> in every numerical (<code>V, A, ms, µs, °C/W, %, rpm</code>).</li>
+          <li><strong>Pick 5 safest Group B Qs</strong> — skip the 4 hardest ones!</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ==================== DATA: 28 PYQ MCQs ====================
+const PYQ_MCQS = [
+  { id: 1, year: "23, 24, 26", q: "Freewheeling diode is used in ____.", opts: ["Inductive load", "Capacitive load", "Resistive load", "None of these"], ans: 0, reason: "It gives a safe path for stored inductor current when the switch turns OFF, preventing high voltage spikes." },
+  { id: 2, year: "23, 24, 26", q: "Snubber circuit is used for ____ protection of a thyristor.", opts: ["di/dt", "dv/dt", "Over current", "Gate"], ans: 1, reason: "The RC network across the SCR slows down any sudden jump in voltage so it does not turn ON falsely." },
+  { id: 3, year: "23, 26", q: "Heat dissipation from a heat sink mainly takes place by ____.", opts: ["Radiation", "Conduction & convection", "Absorption", "None of the mentioned"], ans: 1, reason: "Heat conducts from the device into the metal fins, then convects into the surrounding air. (Note: In Mar 2023 options only listed 'convection'.)" },
+  { id: 4, year: "22, 23, 24, 26", q: "The characteristics of IGBT is a combination of which of the following devices?", opts: ["SCR and TRIAC", "MOSFET and SCR", "SCR and BJT", "MOSFET and BJT"], ans: 3, reason: "IGBT has MOSFET's easy voltage-controlled gate and BJT's low on-state conduction loss." },
+  { id: 5, year: "23, 26", q: "Metal Oxide Varistor (MOV) is used for protecting ____.", opts: ["Gate circuit against overcurrent", "Gate circuit against over-voltages", "Anode circuit against overcurrent", "Anode circuit against over-voltage"], ans: 3, reason: "When voltage spikes above a set limit, MOV resistance drops sharply and absorbs the over-voltage energy." },
+  { id: 6, year: "23, 24, 26", q: "An SCR behaves as a ____ switch.", opts: ["Unidirectional", "Bidirectional", "Mechanical", "None of these"], ans: 0, reason: "Current can flow only one way — from Anode (A) to Cathode (K)." },
+  { id: 7, year: "23, 26", q: "A TRIAC is a ____.", opts: ["3-terminal bidirectional switch", "3-terminal bilateral switch", "2-terminal switch", "2-terminal bilateral switch"], ans: 0, reason: "It has MT1, MT2, and Gate, and conducts in both directions (both AC half-cycles)." },
+  { id: 8, year: "22, 24", q: "A TRIAC is equivalent to two SCRs connected ____.", opts: ["In parallel", "In inverse parallel (anti-parallel)", "In series", "In inverse series"], ans: 1, reason: "One SCR conducts during the positive half-cycle and the other during the negative half-cycle." },
+  { id: 9, year: "23, 24, 26", q: "A cycloconverter is a ____.", opts: ["One-stage power converter", "One-stage voltage converter", "One-stage frequency converter", "None of these"], ans: 2, reason: "It converts AC of one frequency directly to AC of another frequency without any DC link." },
+  { id: 10, year: "23, 24, 26", q: "A chopper is a ____.", opts: ["Time ratio controller", "AC to DC converter", "DC transformer", "High speed semiconductor switch"], ans: 0, reason: "It changes fixed DC to variable DC by switching ON and OFF (adjusting duty ratio D = Ton/T)." },
+  { id: 11, year: "23, 26", q: "In a single-phase half-wave inverter, ____ SCR(s) is/are gated at a time.", opts: ["One", "Two", "Three", "Four"], ans: 0, reason: "Each SCR conducts separately for one half-cycle to alternate the load current." },
+  { id: 12, year: "23, 24, 26", q: "The minimum gate current which can turn ON an SCR is called ____.", opts: ["Gate trigger current", "Holding current", "Junction current", "Break-over current"], ans: 0, reason: "It is the smallest gate pulse needed to start regenerative turn-on of the SCR." },
+  { id: 13, year: "23, 26", q: "Output voltage of a step-down chopper (input Vs, duty cycle α) is ____.", opts: ["Vo = Vs / α", "Vo = Vs × α", "Vo = V²s / α", "Vo = 2Vs / απ"], ans: 1, reason: "Average output voltage equals supply voltage multiplied by the duty ratio (Ton/T)." },
+  { id: 14, year: "23, 26", q: "Which rectifier requires two diodes and two SCRs?", opts: ["Half-wave controlled rectifier", "Full-wave controlled bridge rectifier", "Half-controlled bridge rectifier", "None of these"], ans: 2, reason: "Two bridge arms are controlled SCRs and the other two are uncontrolled diodes (semi-converter)." },
+  { id: 15, year: "23, 24, 26", q: "A single-phase full-bridge inverter for R-L load needs ____.", opts: ["4 thyristors", "4 thyristors and 4 diodes", "4 thyristors and 2 diodes", "8 thyristors"], ans: 1, reason: "The 4 antiparallel feedback diodes return inductive load energy safely back to the DC source." },
+  { id: 16, year: "23, 26", q: "Which of the following is a four-electrode thyristor?", opts: ["Silicon Unilateral Switch (SUS)", "Silicon Controlled Rectifier (SCR)", "Programmable UJT (PUT)", "Silicon Controlled Switch (SCS)"], ans: 3, reason: "SCS has 4 terminals: Anode, Cathode, Anode Gate, and Cathode Gate." },
+  { id: 17, year: "23", q: "Commutation in which turn-off pulse is obtained from a separate voltage source is ____.", opts: ["Class B commutation", "Class C commutation", "Class D commutation", "Class E commutation"], ans: 3, reason: "'E' stands for External pulse source used to reverse-bias and turn OFF the SCR." },
+  { id: 18, year: "23, 24", q: "What is the main advantage of On-line UPS over Off-line UPS?", opts: ["Supplies constant power output", "Gives constant output frequency", "Works on 1-φ or 3-φ supply", "Free from changeover and transition problems"], ans: 3, reason: "The load is always powered by the inverter, so transfer time during a power cut is zero (0 ms)." },
+  { id: 19, year: "23, 24", q: "When the speed of a DC motor increases, its armature current ____.", opts: ["Increases", "Remains constant", "Decreases", "None of the above"], ans: 2, reason: "Higher speed increases back EMF (Eb), which lowers Ia = (Va − Eb) / Ra." },
+  { id: 20, year: "24", q: "Which terminal does NOT belong to an SCR?", opts: ["Gate", "Anode", "Base", "Cathode"], ans: 2, reason: "SCR has Anode, Cathode, and Gate. Base is a terminal of a BJT transistor." },
+  { id: 21, year: "23", q: "An ideal power diode must have ____.", opts: ["Low forward current carrying capacity", "Large reverse breakdown voltage", "High ohmic junction resistance", "High reverse recovery time"], ans: 1, reason: "It must safely block high reverse voltage when OFF (along with low drop when ON)." },
+  { id: 22, year: "23", q: "As compared to a power MOSFET, a BJT has ____.", opts: ["Higher switching & higher conduction losses", "Lower switching & higher conduction losses", "Lower switching & lower conduction losses", "Higher switching & lower conduction losses"], ans: 3, reason: "BJT switches slowly (higher switching loss), but has a low VCE(sat) voltage drop when ON." },
+  { id: 23, year: "23", q: "A device with combined properties of thyristor and transistor is ____.", opts: ["SCR", "GTO", "DIAC", "TRIAC"], ans: 1, reason: "GTO (Gate Turn-Off Thyristor) can be turned ON and also turned OFF by a gate pulse." },
+  { id: 24, year: "23", q: "The torque limit of speed for a shunt motor ____.", opts: ["Remains constant after base speed", "Remains constant till base speed", "Varies linearly after base speed", "Varies inversely till base speed"], ans: 1, reason: "Field flux stays constant up to base speed, so maximum torque remains constant." },
+  { id: 25, year: "23", q: "In a bridge inverter ____.", opts: ["An output transformer is essential", "An output transformer is not essential", "Output transformer cannot be connected", "Transformer improves efficiency"], ans: 1, reason: "The load connects directly across the bridge legs (unlike a center-tap inverter)." },
+  { id: 26, year: "23", q: "The controller section of SMPS consists of ____.", opts: ["Line filter", "Power good signal", "Pulse width modulator (PWM) circuit", "Push-pull converter"], ans: 2, reason: "PWM adjusts the switch duty cycle based on feedback to keep output voltage constant." },
+  { id: 27, year: "23", q: "Which statement is true for integral cycle control with full supply voltage?", opts: ["Power flows source to load and vice versa", "Load must have unity power factor", "Two thyristors are connected back to back", "Only unidirectional switch can be used"], ans: 2, reason: "Two SCRs in anti-parallel (back to back) allow full AC half-cycles to pass in both directions." },
+  { id: 28, year: "24", q: "Which device can be used in a chopper circuit?", opts: ["BJT", "MOSFET", "GTO", "All of the mentioned"], ans: 3, reason: "All three act as fast, controllable ON/OFF switches in DC-to-DC choppers." }
+];
+
+// ==================== DATA: 12 PREDICTED MCQs ====================
+const PRED_MCQS = [
+  { id: 101, tag: "Unit 2 • SCR", q: "What is the relationship between latching current (IL) and holding current (IH) of an SCR?", opts: ["IL < IH", "IL > IH (about 2–3 times)", "IL = 0", "IL = 10 × IH always"], ans: 1, reason: "More current is needed to latch the SCR ON after the gate pulse than to keep it ON." },
+  { id: 102, tag: "Unit 2 • SCR", q: "Why are SCRs connected in series?", opts: ["To increase current rating", "To increase voltage rating", "To reduce switching speed", "To remove gate terminal"], ans: 1, reason: "Series SCRs share the total blocking voltage safely (use R & RC equalisation networks)." },
+  { id: 103, tag: "Unit 2 • SCR", q: "A Light Activated SCR (LASCR) is mainly used for ____.", opts: ["Low-voltage battery charging", "High electrical isolation in HVDC", "Audio amplification", "Measuring temperature"], ans: 1, reason: "Light triggers the gate with zero electrical wire connection — ideal for high-voltage isolation." },
+  { id: 104, tag: "Unit 1 • Diode", q: "For a power diode, softness factor S is defined as ____.", opts: ["ta / tb", "tb / ta", "ta + tb", "IRM / trr"], ans: 1, reason: "S = tb / ta. When S ≈ 1, recovery is soft and avoids dangerous voltage spikes." },
+  { id: 105, tag: "Unit 1 • Thermal", q: "What is the SI unit of thermal resistance (θ)?", opts: ["W/°C", "°C/W", "J/s", "Ω/°C"], ans: 1, reason: "θ = (T1 − T2) / P, so temperature rise (°C) divided by power (W) = °C/W." },
+  { id: 106, tag: "Unit 1 • SCR", q: "SCR di/dt protection is achieved by connecting ____.", opts: ["Capacitor in parallel", "Inductor in series", "MOV in series", "Diode in series"], ans: 1, reason: "A series inductor opposes sudden current surges right at turn-on." },
+  { id: 107, tag: "Unit 2 • DIAC", q: "A DIAC is generally used as a ____ device.", opts: ["Power rectifier", "Amplifier", "Triggering device for TRIAC", "Voltage regulator"], ans: 2, reason: "DIAC conducts symmetrically above ~30 V in both directions to give sharp pulses to a TRIAC gate." },
+  { id: 108, tag: "Unit 3 • Rectifier", q: "For a 1-φ half-wave controlled rectifier (R load), maximum Vdc occurs at α = ____.", opts: ["0°", "90°", "180°", "60°"], ans: 0, reason: "Vdc = Vm(1 + cos α) / 2π. Since cos 0° = 1, output is maximum at α = 0°." },
+  { id: 109, tag: "Unit 3 • 3-φ", q: "A three-phase full-wave controlled bridge rectifier uses ____ SCRs.", opts: ["2", "3", "4", "6"], ans: 3, reason: "Three legs × two SCRs per leg = 6 SCRs, giving much smoother DC output with less ripple." },
+  { id: 110, tag: "Unit 5 • Chopper", q: "In a step-up (boost) chopper, the output voltage Vo is always ____.", opts: ["Less than Vs", "Equal to 0", "Greater than Vs", "Negative"], ans: 2, reason: "Vo = Vs / (1 − D). Since (1 − D) < 1, output voltage is stepped UP above Vs." },
+  { id: 111, tag: "Unit 6 • AC Motor", q: "In VFD constant V/f control of an induction motor, why is V/f kept constant?", opts: ["To keep frequency zero", "To keep air-gap flux & torque constant", "To double the poles", "To reduce wire size"], ans: 1, reason: "Flux Φ ∝ V/f. Keeping V/f fixed prevents core saturation and gives constant torque." },
+  { id: 112, tag: "Teacher Q2 • Isolation", q: "Which IC is commonly used to opto-isolate a 5 V microcontroller from a 230 V AC TRIAC?", opts: ["7805", "LM358", "MOC3021 / MOC3041", "555 Timer"], ans: 2, reason: "MOC3021 (or zero-crossing MOC3041) uses an LED + photo-TRIAC light barrier for kV-level isolation." }
+];
+
+// ==================== DATA: EXPLAIN TOPICS (SIMPLE ENGLISH + SVGs) ====================
+const EXPLAIN_TOPICS = [
+  {
+    id: "e1", tier: "T1", years: "22, 23, 24, 26",
+    title: "Q1. SCR V-I Characteristics, Latching (IL) & Holding (IH)",
+    analogy: "Think of an SCR like a <b>one-way trapdoor with a tiny latch pin (Gate)</b>. Once you tap the gate, the door snaps open and stays open by itself — even after you remove your finger!",
+    body: `<p><b>Definition:</b> 4-layer (P-N-P-N), 3-terminal switch: <b>Anode (A), Cathode (K), Gate (G)</b>. Conducts only A → K.</p>
+      <ul>
+        <li><b>Reverse Blocking:</b> Anode negative. J1 &amp; J3 block current until <code>VBR</code>.</li>
+        <li><b>Forward Blocking (OFF):</b> Anode positive, no gate. Middle junction J2 blocks until <code>VBO</code>.</li>
+        <li><b>Forward Conduction (ON):</b> Gate pulse turns SCR ON smoothly. Voltage drops to ~<b>1 V</b>.</li>
+        <li><b>Latching (IL):</b> Minimum current to <i>turn ON &amp; stay ON</i> right after removing gate pulse.</li>
+        <li><b>Holding (IH):</b> Minimum current to <i>keep</i> an ON SCR conducting. Below IH → turns OFF.</li>
+      </ul>
+      <div class="formula-box">Always Remember: IL &gt; IH (usually IL ≈ 2 to 3 × IH)</div>`,
+    svg: `<svg viewBox="0 0 280 190" width="260" xmlns="http://www.w3.org/2000/svg">
+      <line x1="20" y1="118" x2="265" y2="118" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="118" y1="12" x2="118" y2="180" stroke="#0f172a" stroke-width="1.5"/>
+      <path d="M 118,118 L 210,114 Q 230,112 232,102 C 228,88 164,86 148,80 L 154,20" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+      <path d="M 190,115 Q 184,96 150,84" fill="none" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <path d="M 164,116 Q 160,101 149,90" fill="none" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <path d="M 118,118 L 56,122 Q 42,124 40,172" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+      <text x="158" y="28" font-size="9" font-weight="700" fill="#dc2626">ON (~1V)</text>
+      <text x="218" y="132" font-size="8.5" font-weight="700">VBO</text>
+      <text x="32" y="112" font-size="8.5" font-weight="700">VBR</text>
+      <text x="98" y="76" font-size="9" font-weight="700" fill="#7c3aed">IL</text>
+      <text x="98" y="90" font-size="9" font-weight="700" fill="#ea580c">IH</text>
+      <text x="148" y="132" font-size="8" fill="#475569">Forward Blocking</text>
+      <text x="236" y="112" font-size="8.5" font-weight="700">+VAK</text>
+      <text x="124" y="20" font-size="8.5" font-weight="700">+IA</text>
+    </svg>`
+  },
+  {
+    id: "e2", tier: "T1", years: "22, 23, 24, 26",
+    title: "Q2. Two-Transistor Model of SCR & Conduction Condition",
+    analogy: "Imagine <b>two friends pushing each other on a swing</b>. Gate pushes T2 → T2 pushes T1 → T1 pushes T2 even harder! Instantly both saturate wide ON.",
+    body: `<ul>
+      <li>Cut P-N-P-N into <b>T1 (PNP, gain α1)</b> + <b>T2 (NPN, gain α2)</b>.</li>
+      <li>Collector of T1 feeds Base of T2; Collector of T2 feeds Base of T1.</li>
+      <li><code>IC1 = α1·IA + ICBO1</code> and <code>IC2 = α2(IA + IG) + ICBO2</code>.</li>
+      <li>Since <code>IA = IC1 + IC2</code>, solving gives:</li>
+    </ul>
+    <div class="formula-box">IA = (α2·IG + ICBO1 + ICBO2) / [1 − (α1 + α2)]</div>
+    <p><b>Turn-ON Condition:</b> When <b><code>α1 + α2 → 1</code></b>, the denominator becomes zero, so <code>IA</code> shoots up and SCR latches ON!</p>`,
+    svg: ""
+  },
+  {
+    id: "e3", tier: "T1", years: "22, 23, 24, 26",
+    title: "Q3. Commutation (Natural, Forced A–E & Class C Circuit)",
+    analogy: "Turning an SCR <b>OFF</b> is called commutation. AC hits zero automatically (<b>Natural</b>). DC never hits zero, so you use a charged capacitor to kick it OFF (<b>Forced</b>).",
+    body: `<table>
+      <tr><th>Class</th><th>Name</th><th>How It Turns SCR OFF</th></tr>
+      <tr><td><b>Natural</b></td><td>Line</td><td>AC reverses naturally every half-cycle</td></tr>
+      <tr><td><b>Class A</b></td><td>Load (Self)</td><td>RLC load rings current to zero</td></tr>
+      <tr><td><b>Class B</b></td><td>Resonant Pulse</td><td>LC circuit oscillates a reverse pulse</td></tr>
+      <tr><td><b>Class C</b></td><td><b>Complementary</b></td><td>2nd SCR puts charged capacitor across 1st SCR</td></tr>
+      <tr><td><b>Class D</b></td><td>Impulse (Aux)</td><td>Auxiliary SCR discharges C across main SCR</td></tr>
+      <tr><td><b>Class E</b></td><td>External Pulse</td><td>Separate external voltage source kicks it OFF</td></tr>
+    </table>
+    <p><b>Class C Rule:</b> Triggering T2 connects charged capacitor C negatively across T1 → T1 turns OFF immediately. Works like a simple square-wave inverter!</p>`,
+    svg: ""
+  },
+  {
+    id: "e4", tier: "T1", years: "23, 24, 26",
+    title: "Q4. SCR Triggering Methods & UJT Relaxation Oscillator",
+    analogy: "UJT works like a <b>self-flushing water tank</b>: charge fills capacitor C slowly through R. When it hits peak <code>VP</code>, it dumps a sharp positive pulse into the SCR gate!",
+    body: `<p><b>5 Triggering Methods:</b> (1) Gate (normal/best), (2) Forward voltage (avoided), (3) <code>dv/dt</code> (false turn-on), (4) Temperature (false turn-on), (5) Light (LASCR).</p>
+    <ul>
+      <li>C charges through R up to <code>VP = η·VBB + 0.7 V</code>.</li>
+      <li>UJT turns ON → C discharges through R1 → sharp gate pulse turns SCR ON!</li>
+    </ul>
+    <div class="formula-box">f ≈ 1 / [R·C·ln(1 / (1 − η))]  |  Bigger R or C = Later firing angle α</div>`,
+    svg: ""
+  },
+  {
+    id: "e5", tier: "T1", years: "22, 23, 24, 26",
+    title: "Q5. Power Diode Reverse Recovery & Softness Factor",
+    analogy: "Like slamming car brakes — it doesn't stop instantly! A conducting diode pushes a brief <b>backward current</b> to clear stored charges before shutting OFF.",
+    body: `<ul>
+      <li><b>Reverse Recovery Time:</b> <code>trr = ta + tb</code> (until reverse current falls to 25% of <code>IRM</code>).</li>
+      <li><b>Softness Factor:</b> <code>S = tb / ta</code>. If <code>S ≈ 1</code> → soft &amp; safe. Tiny <code>S</code> → snappy (causes voltage spikes!).</li>
+      <li><b>Stored Charge:</b> <code>Qrr = ½ · IRM · trr</code>. Fast-recovery diodes: <code>0.1–5 µs</code>.</li>
+    </ul>`,
+    svg: ""
+  },
+  {
+    id: "e6", tier: "T1", years: "23, 24, 26",
+    title: "Q6. Thermal Resistance, Heat Sink & Snubber / MOV",
+    analogy: "<b>Thermal resistance (θ)</b> opposes <i>heat</i> just like electrical resistance opposes <i>current</i>. Heat sink fins dump heat into air by <b>conduction + convection</b>.",
+    body: `<div class="formula-box">θ = (T1 − T2) / P (°C/W)  |  θsa = (Tj − Ta)/P − θjc − θcs</div>
+    <ul>
+      <li><b>RC Snubber (parallel):</b> Limits <code>dv/dt</code> (stops false triggering).</li>
+      <li><b>Inductor (series):</b> Limits <code>di/dt</code> (stops hot-spots).</li>
+      <li><b>MOV (parallel):</b> Clamps high over-voltage spikes.</li>
+    </ul>`,
+    svg: ""
+  },
+  {
+    id: "e7", tier: "T1", years: "23, 24, 26",
+    title: "Q7. SMPS vs Linear Regulator & On-Line vs Off-Line UPS",
+    analogy: "<b>Linear regulator</b> wastes extra voltage as heat. <b>SMPS</b> flips ON/OFF 50,000 times/sec — cool, tiny, 80–95% efficient! <b>On-line UPS</b> feeds load from inverter <i>always</i> (0 ms gap).",
+    body: `<ul>
+      <li><b>SMPS Path:</b> AC → Rectifier+Filter → HF MOSFET Switch → Tiny HF Transformer → Fast Diode+LC Filter → Regulated DC (+ PWM Feedback).</li>
+      <li><b>Two Power Supply Control Methods:</b> (1) PWM (fixed f, vary Ton), (2) FM (fixed Ton, vary f).</li>
+      <li><b>On-line UPS:</b> 0 ms transfer, clean power (hospitals/servers). <b>Off-line UPS:</b> 2–10 ms transfer, cheaper (home PCs).</li>
+    </ul>`,
+    svg: ""
+  },
+  {
+    id: "e8", tier: "T1", years: "23, 24, 26",
+    title: "Q8. Chopper, Inverter (VSI/CSI) & DC Motor Speed Control",
+    analogy: "<b>Chopper</b> = rapid ON/OFF switch for DC (fixed DC → variable DC). <b>Inverter</b> = DC → AC. <b>DC motor speed:</b> lower V slows below base speed; weaker flux speeds above base speed!",
+    body: `<div class="formula-box">Buck: Vo = D·Vs | Boost: Vo = Vs/(1−D) | DC Motor: N = (Va − Ia·Ra)/(K·Φ)</div>
+    <ul>
+      <li><b>VSI:</b> Constant DC voltage input, needs 4 feedback diodes in full bridge for R-L load.</li>
+      <li><b>CSI:</b> Constant DC current input (big inductor), short-circuit safe, no feedback diodes.</li>
+      <li><b>Full-Bridge Inverter:</b> T1+T2 ON (+Vs), T3+T4 ON (−Vs). Gives 2× V and 4× power vs half-bridge.</li>
+      <li><b>Reverse DC motor direction:</b> Reverse polarity of <i>either</i> armature OR field (never both).</li>
+    </ul>`,
+    svg: ""
+  },
+  {
+    id: "e9", tier: "T2", years: "22, 23, 26",
+    title: "Q9. 1-φ Full-Wave Bridge Rectifier & IGBT vs MOSFET",
+    analogy: "Bridge rectifier flips both AC half-cycles the same way, chopping the start of each wave at firing angle <code>α</code>.",
+    body: `<div class="formula-box">R Load: Vdc = Vm(1 + cos α) / π  |  RL Continuous: Vdc = 2Vm·cos α / π</div>
+    <ul>
+      <li><b>Half-Controlled (2 SCR + 2 Diodes):</b> 1-quadrant, cheaper, always positive output.</li>
+      <li><b>Full-Controlled (4 SCRs):</b> 2-quadrant, can invert when <code>α &gt; 90°</code>.</li>
+      <li><b>IGBT vs MOSFET:</b> MOSFET is fastest (SMPS, &lt;1 kV). IGBT handles highest voltage (6.5 kV, motor drives, UPS) with low on-state loss.</li>
+    </ul>`,
+    svg: ""
+  },
+  {
+    id: "e10", tier: "T2", years: "23, 24, 26 (Expanded!)",
+    title: "Q10. Cycloconverter, Dual Converter & TRIAC / AC Regulator",
+    analogy: "<b>Cycloconverter:</b> gears down AC frequency in one jump (50 Hz → 10 Hz). <b>Dual converter:</b> two back-to-back bridges for smooth forward/reverse DC motors. <b>TRIAC lamp dimmer:</b> slices AC wave to dim your room bulb!",
+    body: `<ul>
+      <li><b>Cycloconverter (1-stage AC → AC):</b> Positive group makes positive output half-cycle; negative group makes negative half-cycle. Step-down (most common, no DC link) vs Step-up (needs forced commutation). Uses: cement mills, ship propulsion.</li>
+      <li><b>Dual Converter:</b> Two full-controlled bridges connected back-to-back. <i>Non-circulating mode</i> (one works at a time, needs dead time) vs <i>Circulating mode</i> (both active, <code>α1 + α2 = 180°</code>, faster response). Uses: rolling mills, cranes, elevators.</li>
+      <li><b>TRIAC &amp; Phase-Control AC Regulator:</b> TRIAC = 2 SCRs in inverse-parallel with 1 gate (MT1, MT2, G). Delaying <code>α</code> lowers RMS output voltage → used in ceiling fan regulators, lamp dimmers, heaters.</li>
+    </ul>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 480 62" width="100%" height="58" xmlns="http://www.w3.org/2000/svg">
+        <text x="34" y="34" font-size="8.5" font-weight="800" text-anchor="middle">AC Supply</text>
+        <line x1="60" y1="31" x2="86" y2="31" stroke="#0f172a" stroke-width="1.6"/>
+        <rect x="86" y="8" width="110" height="20" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+        <text x="141" y="21" font-size="7.8" font-weight="700" text-anchor="middle">+ Group Converter</text>
+        <rect x="86" y="34" width="110" height="20" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+        <text x="141" y="47" font-size="7.8" font-weight="700" text-anchor="middle">− Group Converter</text>
+        <polyline points="68,31 68,18 86,18" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+        <polyline points="68,31 68,44 86,44" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+        <polyline points="196,18 220,18 220,44 196,44" fill="none" stroke="#0f172a" stroke-width="1.4"/>
+        <line x1="220" y1="31" x2="250" y2="31" stroke="#0f172a" stroke-width="1.6"/>
+        <rect x="250" y="16" width="84" height="30" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+        <text x="292" y="34" font-size="8" font-weight="800" text-anchor="middle">AC Load (f2)</text>
+        <text x="408" y="27" font-size="8" font-weight="700" fill="#475569" text-anchor="middle">Same layout = Dual Converter</text>
+        <text x="408" y="40" font-size="7.5" fill="#475569" text-anchor="middle">(when Load is a DC Motor!)</text>
+      </svg>
+    </div>`,
+    svg: ""
+  },
+  {
+    id: "e11", tier: "T3", years: "Dec 24 + Teacher",
+    title: "Q11. Jones Chopper, VFD Constant V/f & Opto-Isolator",
+    analogy: "<b>Opto-isolator (MOC3021):</b> sends ON/OFF commands using a <b>beam of light</b> instead of wire — keeps your 5 V Arduino 100% safe from 230 V AC mains!",
+    body: `<ul>
+      <li><b>Jones Chopper (Dec 24 Q7a):</b> Forced-commutated SCR chopper (Class D) using a <b>tapped inductor (autotransformer)</b> + capacitor + auxiliary SCR T2.</li>
+      <li><b>VFD Constant V/f (Teacher Q5):</b> AC → Rectifier → DC Link → PWM Inverter → 3-φ Induction Motor. Keeping <code>V/f</code> constant keeps air-gap flux &amp; torque constant.</li>
+      <li><b>Opto-Isolator (Teacher Q2):</b> <code>5 V MCU → 270 Ω → MOC3021/MOC3041 → 330 Ω → BT136 TRIAC → 230 V Load</code> (+ snubber + MOV + fuse, separate grounds!).</li>
+    </ul>`,
+    svg: ""
+  },
+  {
+    id: "e12", tier: "SP", years: "Backup Syllabus",
+    title: "Surprise-Proof Backup: Series/Parallel SCR, BJT Times, 3-φ Rectifier, GTO/LASCR",
+    analogy: "Quick 5-minute shield! Even if the examiner sets a brand-new paper from unasked syllabus lines, these 4 facts cover it.",
+    body: `<ul>
+      <li><b>Series &amp; Parallel SCR:</b> <i>Series</i> = higher voltage rating (equalize voltage with parallel <b>R &amp; RC networks</b>). <i>Parallel</i> = higher current rating (equalize current with small series R or coupled inductor).</li>
+      <li><b>Power BJT Switching Times (Mar 2022):</b> Turn-ON = <code>td</code> (delay) + <code>tr</code> (rise). Turn-OFF = <code>ts</code> (storage) + <code>tf</code> (fall).</li>
+      <li><b>3-φ Controlled Rectifiers:</b> Half-wave uses <b>3 SCRs</b>; Full-wave bridge uses <b>6 SCRs</b> → much smoother DC output with less ripple than 1-φ.</li>
+      <li><b>GTO &amp; LASCR:</b> <b>GTO</b> = turns ON &amp; OFF by gate pulse. <b>LASCR</b> = light-triggered SCR used for HVDC isolation.</li>
+    </ul>`,
+    svg: ""
+  }
+];
+
+// ==================== DATA: BIG QUESTIONS + NUMERICALS (25) ====================
+const BIG_QS = [
+  { id: "b1", tier: "T1", years: "22,23,24,26", marks: "4–6m", q: "Draw SCR V-I characteristics and define Latching (IL) and Holding (IH) current.", a: "3 regions: Reverse blocking (J1, J3 reverse biased), Forward blocking (J2 reverse biased), Forward conduction (~1 V drop). IL = min current to turn ON & stay ON after gate pulse ends. IH = min current to keep SCR ON. Always IL > IH (2–3×)." },
+  { id: "b2", tier: "T1", years: "22,23,24,26", marks: "4–5m", q: "Explain the two-transistor analogy of SCR and establish the condition for conduction.", a: "Split PNPN into T1 (PNP, α1) & T2 (NPN, α2). C1→B2, C2→B1. Derive IA = (α2·IG + ICBO1 + ICBO2) / [1 − (α1 + α2)]. When α1 + α2 → 1, regenerative feedback drives both transistors into saturation and SCR latches ON." },
+  { id: "b3", tier: "T1", years: "22,23,24,26", marks: "2–4m", q: "What is natural commutation? Explain Class C (or any forced) commutation with diagram.", a: "Natural = AC supply reverses every half-cycle, turning SCR OFF. Forced = needed on DC using capacitor/inductor/aux SCR (Classes A–E). Class C: Triggering T2 puts charged capacitor C negatively across T1 → T1 turns OFF immediately." },
+  { id: "b4", tier: "T1", years: "23,24,26", marks: "2+4m", q: "Enlist SCR triggering methods and describe the UJT triggering circuit.", a: "Methods: Gate (normal), Forward voltage, dv/dt, Temperature, Light. UJT: C charges via R until VP = η·VBB + 0.7 V; UJT fires, C discharges through R1 giving a sharp positive gate pulse. f ≈ 1/[RC ln(1/(1−η))]." },
+  { id: "b5", tier: "T1", years: "22,23,24,26", marks: "3+2m", q: "Draw reverse recovery characteristics of a power diode and define softness factor.", a: "trr = ta + tb (from zero crossing until reverse current falls to 25% of IRM). Softness factor S = tb / ta. S ≈ 1 = soft/safe recovery; small S = snappy recovery causing L·di/dt voltage spikes. Fast diodes: 0.1–5 µs." },
+  { id: "b6", tier: "T1", years: "23,24,26", marks: "2–4m", q: "What is thermal resistance? Explain heat sink and thermal equivalent circuit.", a: "θ = (T1 − T2)/P in °C/W. Equivalent chain: Tj —[θjc]— Tc —[θcs]— Ts —[θsa]— Ta. Heat sink increases area so heat leaves via conduction + convection, keeping Tj below limit (~125°C)." },
+  { id: "b7", tier: "T1", years: "22,23,24,26", marks: "3–4m", q: "Write a short note on Snubber protection of SCR (and MOV).", a: "RC snubber in parallel across SCR limits dv/dt (C slows voltage rise; R limits discharge current). Series inductor L limits di/dt. MOV across anode/supply clamps sudden over-voltage spikes." },
+  { id: "b8", tier: "T1", years: "23,24,26", marks: "4+2m", q: "Explain the basic principle of SMPS with block diagram and compare with linear regulator.", a: "AC → Rectifier+Filter → HF MOSFET switch → Tiny HF transformer → Fast diode+LC filter → DC out + PWM feedback. Advantages vs Linear: 80–95% efficiency (vs 30–60%), tiny/light, less heat, step-up or down. Downside: EMI noise & complexity." },
+  { id: "b9", tier: "T1", years: "23,24,26", marks: "4m", q: "Explain On-Line UPS with block diagram. Compare with Off-Line UPS.", a: "Mains → Rectifier/Charger → (Battery) → Inverter → Static Switch → Load (+ bypass line). Load always fed by inverter → ZERO (0 ms) transfer time, clean regulated power. Off-line uses mains normally (2–10 ms gap, cheaper)." },
+  { id: "b10", tier: "T1", years: "23,24,26", marks: "4m", q: "Explain the operating principle of a step-down chopper with diagram and waveform.", a: "Fixed DC → variable DC. Switch ON (Ton): vo = Vs. Switch OFF (Toff): freewheeling diode conducts, vo = 0. Average Vo = (Ton/T)·Vs = D·Vs. Control via PWM (fixed f) or FM (fixed Ton)." },
+  { id: "b11", tier: "T1", years: "23,24,26", marks: "1+5+2m", q: "What is VSI and CSI? Explain 1-φ full-bridge inverter (+ 2 power supply control methods).", a: "VSI = constant DC voltage input (needs 4 feedback diodes). CSI = constant DC current input (short-circuit safe). Full-bridge: T1+T2 ON (+Vs), T3+T4 ON (−Vs). 2 control methods: PWM & Frequency Modulation." },
+  { id: "b12", tier: "T1", years: "23,24,26", marks: "2+4+2m", q: "Speed control of separately excited DC motor & how to reverse direction.", a: "N = (Va − Ia·Ra)/(K·Φ). Parameters: Va (below base speed, constant torque), Φ (above base speed, constant power), Ra (wasteful). Reverse direction by reversing EITHER armature OR field polarity (not both)." },
+  { id: "b13", tier: "T2", years: "22,23,26", marks: "5+3m", q: "Draw 1-φ full-wave controlled bridge rectifier (R load), derive Vdc, and compare half vs full control.", a: "T1+T2 fire at α, T3+T4 at π+α. Vdc = (1/π)∫[α→π] Vm sinθ dθ = Vm(1 + cos α)/π. Half-controlled (2 SCR+2 diodes, 1-quadrant, cheaper) vs Full-controlled (4 SCRs, 2-quadrant, can invert)." },
+  { id: "b14", tier: "T2", years: "22,23,26", marks: "3m", q: "Compare IGBT and MOSFET (plus BJT for high-frequency inverter selection).", a: "MOSFET: voltage-controlled, fastest (MHz), <1 kV, best for SMPS/high-freq inverter. IGBT: voltage-controlled, medium speed (20–50 kHz), up to 6.5 kV, low on-state loss, best for high-power drives & UPS." },
+  { id: "b15", tier: "T2", years: "22,23,24,26", marks: "2–4m", q: "Explain Freewheeling Diode application and Cycloconverter with one application.", a: "FWD goes across inductive load to carry stored inductor current when switch opens (prevents spikes & negative voltage dips). Cycloconverter = 1-stage AC-to-AC frequency converter (used in cement mills, ship propulsion)." },
+  { id: "b16", tier: "T2", years: "22,23,24", marks: "4m", q: "Write short notes on TRIAC and Phase-Control AC Regulator.", a: "TRIAC = 3-terminal bidirectional switch (2 SCRs in anti-parallel with 1 gate). Phase-control AC regulator delays α in each half-cycle to reduce RMS load voltage. Used in fan regulators, lamp dimmers, heaters." },
+  { id: "b17", tier: "T3", years: "Dec 24 Q5", marks: "4+4m", q: "1-φ half-wave controlled rectifier (R load): waveforms and Vdc derivation.", a: "1 SCR conducts from α→π in positive half-cycle; 0 in negative half-cycle. Vdc = (1/2π)∫[α→π] Vm sinθ dθ = Vm(1 + cos α)/(2π)." },
+  { id: "b18", tier: "T3", years: "Dec 24 Q7a,9c", marks: "3+2m", q: "Jones Chopper (circuit + commutation used) & Dual Converter applications.", a: "Jones chopper uses main SCR T1, aux SCR T2, capacitor C, and tapped inductor (autotransformer) for forced commutation (Class D). Dual converter uses 2 full bridges back-to-back for rolling mills, cranes, elevators, reversible DC drives." },
+  { id: "b19", tier: "T3", years: "Teacher Q2,Q5", marks: "8m", q: "Opto-isolator interface (5 V MCU to 230 V AC) & VFD constant V/f control.", a: "Opto-isolator: 5 V MCU → 270 Ω → MOC3021/MOC3041 (light barrier) → 330 Ω → BT136 TRIAC → 230 V load (+ snubber/MOV/fuse, separate grounds). VFD: keep V/f constant so flux Φ & torque stay constant." },
+  { id: "n1", tier: "NUM", years: "Mar 23 & Jan 26", marks: "3m", q: "[NUM] Step-down chopper: Vs = 220 V, Vo = 140 V, f = 1 kHz. Find Ton and Toff.", a: "T = 1/1000 = 1 ms. D = Vo/Vs = 140/220 = 0.636. Ton = D·T = 0.636 ms. Toff = T − Ton = 0.364 ms." },
+  { id: "n2", tier: "NUM", years: "Dec 24 Q8b", marks: "5m", q: "[NUM] Step-up chopper: Vs = 220 V, Vo = 660 V, Ton = 100 µs. Find D and Toff.", a: "Vo = Vs/(1−D) → 1−D = 220/660 = 1/3 → D = 0.667. T = Ton/D = 100/0.667 = 150 µs. Toff = 150 − 100 = 50 µs." },
+  { id: "n3", tier: "NUM", years: "Mar 23 & Jan 26", marks: "2m", q: "[NUM] % Voltage Regulation: (a) 10 V FL → 10.4 V NL (b) 9 V FL → 9.3 V NL.", a: "% Reg = [(V_NL − V_FL)/V_FL] × 100. (a) (10.4−10)/10 × 100 = 4%. (b) (9.3−9)/9 × 100 = 3.33%." },
+  { id: "n4", tier: "NUM", years: "Predicted", marks: "3m", q: "[NUM] Heat sink: P = 50 W, Tj = 125°C, Ta = 35°C, θjc = 0.5°C/W, θcs = 0.2°C/W. Find θsa.", a: "θja = (125 − 35)/50 = 1.8 °C/W. θsa = 1.8 − 0.5 − 0.2 = 1.1 °C/W (choose 1.1 °C/W or lower)." },
+  { id: "n5", tier: "NUM", years: "Teacher Q1", marks: "4m", q: "[NUM] Controlled rectifier: Vrms = 230 V, R = 20 Ω, α = 60°. Find Vdc & Idc (half & full).", a: "Vm = 1.414×230 = 325.3 V, cos60° = 0.5. Half-wave: Vdc = 325.3×1.5/(2π) = 77.7 V, Idc = 3.88 A. Full-wave: Vdc = 155.3 V, Idc = 7.77 A." },
+  { id: "n6", tier: "NUM", years: "Teacher Q4, Q5", marks: "4m", q: "[NUM] (a) DC chopper 400 V → 240 V: find D. (b) VFD 4-pole IM: 415 V, 50 Hz → 35 Hz: find V2 & Ns.", a: "(a) D = 240/400 = 0.6 (60%). (b) V2 = 415 × (35/50) = 290.5 V (8.3 V/Hz). Ns = (120 × 35)/4 = 1050 rpm." }
+];
+
+// ==================== STATE (localStorage) ====================
+const storeKey = "ie_hub_state_v1";
+let state = JSON.parse(localStorage.getItem(storeKey) || "{}");
+state.pyq = state.pyq || {};     // { id: chosenIdx }
+state.pred = state.pred || {};   // { id: chosenIdx }
+state.big = state.big || {};     // { id: "ok" | "revise" }
+const saveState = () => localStorage.setItem(storeKey, JSON.stringify(state));
+
+let pyqOrder = PYQ_MCQS.map((_, i) => i);
+let predOrder = PRED_MCQS.map((_, i) => i);
+let currentMockMcqs = [];
+let mockAnswers = {};
+let timerSec = 150 * 60;
+let timerHandle = null;
+
+// ==================== THEME & TABS ====================
+const themeBtn = document.getElementById("themeToggle");
+if (localStorage.getItem("ie_theme") === "dark") {
+  document.documentElement.setAttribute("data-theme", "dark");
+  themeBtn.textContent = "☀️ Light";
+}
+themeBtn.onclick = () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+  localStorage.setItem("ie_theme", isDark ? "light" : "dark");
+  themeBtn.textContent = isDark ? "🌙 Dark" : "☀️ Light";
+};
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  };
+});
+
+// ==================== STATS ====================
+function updateStats() {
+  const pyqCorrect = PYQ_MCQS.filter(q => state.pyq[q.id] === q.ans).length;
+  const predCorrect = PRED_MCQS.filter(q => state.pred[q.id] === q.ans).length;
+  const bigOk = BIG_QS.filter(q => state.big[q.id] === "ok").length;
+  document.getElementById("statPyq").textContent = `${pyqCorrect}/${PYQ_MCQS.length}`;
+  document.getElementById("statPred").textContent = `${predCorrect}/${PRED_MCQS.length}`;
+  document.getElementById("statBig").textContent = `${bigOk}/${BIG_QS.length}`;
+  const totalDone = pyqCorrect + predCorrect + bigOk;
+  const totalAll = PYQ_MCQS.length + PRED_MCQS.length + BIG_QS.length;
+  document.getElementById("globalProgress").textContent = `Progress: ${Math.round(totalDone / totalAll * 100)}%`;
+
+  const pyqAns = Object.keys(state.pyq).length;
+  document.getElementById("pyqBar").style.width = `${pyqAns / PYQ_MCQS.length * 100}%`;
+  document.getElementById("pyqScoreText").textContent = `Score: ${pyqCorrect} correct / ${pyqAns} answered (out of ${PYQ_MCQS.length})`;
+
+  const predAns = Object.keys(state.pred).length;
+  document.getElementById("predBar").style.width = `${predAns / PRED_MCQS.length * 100}%`;
+  document.getElementById("predScoreText").textContent = `Score: ${predCorrect} correct / ${predAns} answered (out of ${PRED_MCQS.length})`;
+}
+
+// ==================== RENDER EXPLAIN ====================
+let eFilter = "all";
+function badgeHtml(tier) {
+  if (tier === "T1") return `<span class="badge b-t1">★ TIER 1</span>`;
+  if (tier === "T2") return `<span class="badge b-t2">● TIER 2</span>`;
+  if (tier === "T3") return `<span class="badge b-t3">○ TIER 3</span>`;
+  if (tier === "NUM") return `<span class="badge" style="background:#065f46;color:#fff;">🧮 NUMERICAL</span>`;
+  return `<span class="badge b-sp">🛡 SURPRISE-PROOF</span>`;
+}
+function renderExplain() {
+  const q = document.getElementById("explainSearch").value.toLowerCase();
+  const list = document.getElementById("explainList");
+  const filtered = EXPLAIN_TOPICS.filter(t => {
+    const okF = eFilter === "all" || t.tier === eFilter;
+    const okS = !q || (t.title + t.analogy + t.body).toLowerCase().includes(q);
+    return okF && okS;
+  });
+  list.innerHTML = filtered.map(t => `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+        <h3 style="margin:0; font-size:15.5px;">${t.title}</h3>
+        <div>${badgeHtml(t.tier)} <span class="badge b-year">${t.years}</span></div>
+      </div>
+      <div class="analogy">💡 <b>Simple Idea:</b> ${t.analogy}</div>
+      ${t.svg ? `<div class="svg-wrap">${t.svg}</div>` : ""}
+      ${t.body}
+    </div>
+  `).join("") || `<div class="card">No matching topics found.</div>`;
+}
+document.getElementById("explainSearch").oninput = renderExplain;
+document.querySelectorAll("[data-efilter]").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("[data-efilter]").forEach(b => b.classList.remove("btn-primary"));
+    btn.classList.add("btn-primary");
+    eFilter = btn.dataset.efilter;
+    renderExplain();
+  };
+});
+
+// ==================== RENDER QUIZ HELPER ====================
+function renderQuizList(items, order, storeObj, containerId, labelPrefix, onlyWrong = false) {
+  const container = document.getElementById(containerId);
+  const subset = order.map(i => items[i]).filter(item => {
+    if (!onlyWrong) return true;
+    return storeObj[item.id] !== undefined && storeObj[item.id] !== item.ans;
+  });
+  if (onlyWrong && subset.length === 0) {
+    container.innerHTML = `<div class="card">🎉 No wrong answers to retry! Great job!</div>`;
+    return;
+  }
+  container.innerHTML = subset.map((item, idx) => {
+    const chosen = storeObj[item.id];
+    const answered = chosen !== undefined;
+    const tag = item.year ? `PYQ: ${item.year}` : item.tag;
+    return `
+      <div class="q-card">
+        <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+          <span class="badge b-year">${labelPrefix} ${idx + 1} • ${tag}</span>
+          ${answered ? (chosen === item.ans ? `<span class="badge" style="background:#15803d;color:#fff;">✔ Correct</span>` : `<span class="badge b-t1">✘ Wrong</span>`) : ""}
+        </div>
+        <div class="q-title">${item.q}</div>
+        <div class="opts">
+          ${item.opts.map((o, oi) => {
+            let cls = "opt-btn";
+            if (answered) {
+              if (oi === item.ans) cls += " correct";
+              else if (oi === chosen) cls += " wrong";
+            }
+            return `<button class="${cls}" data-quiz="${containerId}" data-id="${item.id}" data-oi="${oi}" ${answered ? "disabled" : ""}><b>(${String.fromCharCode(97 + oi)})</b> ${o}</button>`;
+          }).join("")}
+        </div>
+        <div class="reason-reveal ${answered ? "show" : ""}">
+          <b>1-Line Exam Reason (write this for the 2nd mark!):</b> ${item.reason}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".opt-btn").forEach(btn => {
+    btn.onclick = () => {
+      const id = Number(btn.dataset.id);
+      const oi = Number(btn.dataset.oi);
+      storeObj[id] = oi;
+      saveState();
+      updateStats();
+      renderQuizList(items, order, storeObj, containerId, labelPrefix, onlyWrong);
+    };
+  });
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+document.getElementById("pyqShuffle").onclick = () => { shuffleArray(pyqOrder); renderQuizList(PYQ_MCQS, pyqOrder, state.pyq, "pyqList", "Q"); };
+document.getElementById("pyqRetryWrong").onclick = () => renderQuizList(PYQ_MCQS, pyqOrder, state.pyq, "pyqList", "Q", true);
+document.getElementById("pyqReset").onclick = () => { state.pyq = {}; saveState(); updateStats(); pyqOrder = PYQ_MCQS.map((_, i) => i); renderQuizList(PYQ_MCQS, pyqOrder, state.pyq, "pyqList", "Q"); };
+
+document.getElementById("predShuffle").onclick = () => { shuffleArray(predOrder); renderQuizList(PRED_MCQS, predOrder, state.pred, "predList", "P"); };
+document.getElementById("predReset").onclick = () => { state.pred = {}; saveState(); updateStats(); predOrder = PRED_MCQS.map((_, i) => i); renderQuizList(PRED_MCQS, predOrder, state.pred, "predList", "P"); };
+
+// ==================== RENDER BIG QUESTIONS ====================
+let bFilter = "all";
+function renderBig() {
+  const q = document.getElementById("bigSearch").value.toLowerCase();
+  const filtered = BIG_QS.filter(item => {
+    const okF = bFilter === "all" || item.tier === bFilter;
+    const okS = !q || (item.q + item.a).toLowerCase().includes(q);
+    return okF && okS;
+  });
+  const list = document.getElementById("bigList");
+  list.innerHTML = filtered.map(item => {
+    const st = state.big[item.id];
+    const borderCol = st === "ok" ? "var(--ok)" : (st === "revise" ? "var(--t2)" : "var(--border)");
+    return `
+      <div class="card" style="border-left:5px solid ${borderCol};">
+        <div class="big-header" data-toggle="${item.id}">
+          <div>
+            ${badgeHtml(item.tier)} <span class="badge b-year">${item.years} • ${item.marks}</span>
+            ${st === "ok" ? `<span class="badge" style="background:#15803d;color:#fff;">✅ Got it</span>` : (st === "revise" ? `<span class="badge b-t2">🔁 Revise</span>` : "")}
+            <div style="font-weight:700; font-size:14px; margin-top:5px;">${item.q}</div>
+          </div>
+          <span class="btn" style="padding:4px 9px; font-size:12px;">Show / Hide</span>
+        </div>
+        <div class="big-body" id="body-${item.id}">
+          <div style="font-size:13.3px; margin-bottom:10px;"><b>Model Exam Answer:</b> ${item.a}</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ok" data-mark="${item.id}" data-val="ok">✅ Got it!</button>
+            <button class="btn btn-warn" data-mark="${item.id}" data-val="revise">🔁 Need Revision</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("") || `<div class="card">No matching questions.</div>`;
+
+  list.querySelectorAll("[data-toggle]").forEach(el => {
+    el.onclick = () => document.getElementById("body-" + el.dataset.toggle).classList.toggle("open");
+  });
+  list.querySelectorAll("[data-mark]").forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      state.big[btn.dataset.mark] = btn.dataset.val;
+      saveState();
+      updateStats();
+      renderBig();
+    };
+  });
+}
+document.getElementById("bigSearch").oninput = renderBig;
+document.querySelectorAll("[data-bfilter]").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("[data-bfilter]").forEach(b => b.classList.remove("btn-primary"));
+    btn.classList.add("btn-primary");
+    bFilter = btn.dataset.bfilter;
+    renderBig();
+  };
+});
+
+// ==================== 60-MARK MOCK EXAM ====================
+function fmtTime(s) {
+  const h = String(Math.floor(s / 3600)).padStart(2, "0");
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const sec = String(s % 60).padStart(2, "0");
+  return `${h}:${m}:${sec}`;
+}
+function startTimer() {
+  if (timerHandle) return;
+  timerHandle = setInterval(() => {
+    if (timerSec > 0) timerSec--;
+    document.getElementById("mockTimer").textContent = fmtTime(timerSec);
+    if (timerSec === 0) { clearInterval(timerHandle); timerHandle = null; alert("⏰ Time's up! Check your MCQ score."); }
+  }, 1000);
+}
+document.getElementById("timerStartBtn").onclick = startTimer;
+document.getElementById("timerPauseBtn").onclick = () => { clearInterval(timerHandle); timerHandle = null; };
+document.getElementById("timerQuickBtn").onclick = () => { clearInterval(timerHandle); timerHandle = null; timerSec = 30 * 60; document.getElementById("mockTimer").textContent = fmtTime(timerSec); startTimer(); };
+
+function generateMock() {
+  clearInterval(timerHandle); timerHandle = null;
+  timerSec = 150 * 60;
+  document.getElementById("mockTimer").textContent = fmtTime(timerSec);
+  document.getElementById("mockResult").classList.add("hidden");
+  mockAnswers = {};
+  const pool = shuffleArray([...PYQ_MCQS, ...PRED_MCQS]);
+  currentMockMcqs = pool.slice(0, 15);
+  const bigPool = shuffleArray([...BIG_QS]).slice(0, 9);
+
+  document.getElementById("mockContainer").innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0;">GROUP A — Answer ANY 10 MCQs (2 × 10 = 20 Marks)</h3>
+      <p style="font-size:12.5px; color:var(--muted);">1 mark for option + 1 mark for writing the 1-line reason in your notebook.</p>
+      ${currentMockMcqs.map((m, idx) => `
+        <div style="border-top:1px solid var(--border); padding:9px 0;">
+          <div style="font-weight:700; font-size:13.5px; margin-bottom:5px;">(${idx + 1}) ${m.q}</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:5px;">
+            ${m.opts.map((o, oi) => `<label style="font-size:12.5px; cursor:pointer;"><input type="radio" name="mockq-${idx}" value="${oi}"> (${String.fromCharCode(97 + oi)}) ${o}</label>`).join("")}
+          </div>
+          <div class="reason-reveal" id="mock-r-${idx}"><b>Answer:</b> (${String.fromCharCode(97 + m.ans)}) ${m.opts[m.ans]} — <i>${m.reason}</i></div>
+        </div>
+      `).join("")}
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">GROUP B — Answer ANY 5 Questions (8 × 5 = 40 Marks)</h3>
+      <ol>
+        ${bigPool.map((b, i) => `
+          <li style="margin-bottom:10px;">
+            <b>${b.q}</b> <span class="badge b-year">${b.years}</span>
+            <button class="btn" style="padding:2px 8px; font-size:11.5px; margin-left:6px;" onclick="document.getElementById('mb-${i}').classList.toggle('show')">Peek Answer</button>
+            <div class="reason-reveal" id="mb-${i}">${b.a}</div>
+          </li>
+        `).join("")}
+      </ol>
+    </div>
+  `;
+}
+document.getElementById("genMockBtn").onclick = generateMock;
+document.getElementById("gradeMockBtn").onclick = () => {
+  let correct = 0, attempted = 0;
+  currentMockMcqs.forEach((m, idx) => {
+    const sel = document.querySelector(`input[name="mockq-${idx}"]:checked`);
+    const rev = document.getElementById(`mock-r-${idx}`);
+    rev.classList.add("show");
+    if (sel) {
+      attempted++;
+      if (Number(sel.value) === m.ans) { correct++; rev.style.borderLeftColor = "#15803d"; }
+      else { rev.style.borderLeftColor = "#dc2626"; }
+    }
+  });
+  const res = document.getElementById("mockResult");
+  res.classList.remove("hidden");
+  res.innerHTML = `<h3 style="margin:0 0 4px 0;">Mock Group A Result: ${correct} / ${attempted} attempted correct (Est. ${correct * 2}/20 with reasons!)</h3>
+    <p style="margin:0; font-size:13px; color:var(--muted);">Now add your self-graded Group B score (out of 40). Remember: <b>24/60 total passes!</b></p>`;
+  res.scrollIntoView({ behavior: "smooth" });
+};
+
+// ==================== INITIALIZE ====================
+renderExplain();
+renderQuizList(PYQ_MCQS, pyqOrder, state.pyq, "pyqList", "Q");
+renderQuizList(PRED_MCQS, predOrder, state.pred, "predList", "P");
+renderBig();
+generateMock();
+updateStats();
+</script>
+</body>
+</html>
