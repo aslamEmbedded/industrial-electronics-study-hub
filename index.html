@@ -800,7 +800,7 @@
     .bottom-nav { display: none; }
     .app-bar {
       justify-content: space-between;
-      padding: 0 max(20px, calc(50% - 390px));
+      padding: 0 28px;
     }
     .desk-nav {
       display: flex;
@@ -812,17 +812,17 @@
       z-index: 55;
       background: var(--surface);
       border-bottom: 1px solid var(--line);
-      padding: 0 max(20px, calc(50% - 390px));
-      gap: 4px;
+      padding: 0 28px;
+      gap: 6px;
       align-items: stretch;
     }
     .dnav-btn {
       border: 0;
       background: transparent;
       color: var(--muted);
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 16px;
       cursor: pointer;
       border-bottom: 2px solid transparent;
       font-family: inherit;
@@ -832,7 +832,88 @@
       color: var(--accent);
       border-bottom-color: var(--accent);
     }
-    main { padding: 18px 20px; }
+    main {
+      max-width: 1440px;
+      padding: 20px 28px 36px 28px;
+    }
+  }
+
+  /* Full-screen PC / widescreen multi-column layouts */
+  @media (min-width: 1024px) {
+    #learnList,
+    #quizList,
+    #bigList {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    #learnList .item,
+    #quizList .item,
+    #bigList .item {
+      margin-bottom: 0;
+      height: 100%;
+    }
+    #learnList .empty-state,
+    #quizList .empty-state,
+    #bigList .empty-state {
+      grid-column: 1 / -1;
+    }
+    #panel-sheet.active {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    #panel-sheet > .section-head,
+    #panel-sheet > .item {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+    #panel-sheet > .solved-card,
+    #panel-sheet > .eq-card {
+      margin-bottom: 0;
+      height: 100%;
+    }
+    #panel-map.active {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    #panel-map > .section-head {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+    #panel-map > .item {
+      margin-bottom: 0;
+      height: 100%;
+    }
+    #panel-map > .item:first-of-type {
+      grid-column: 1 / -1;
+    }
+    .opts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .search-row {
+      max-width: 560px;
+    }
+  }
+
+  @media (min-width: 1400px) {
+    .app-bar,
+    .desk-nav,
+    main {
+      padding-left: 44px;
+      padding-right: 44px;
+    }
+    #quizList {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    #panel-sheet.active > .eq-card {
+      grid-column: span 1;
+    }
   }
 </style>
 </head>
