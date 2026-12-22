@@ -915,6 +915,91 @@
       grid-column: span 1;
     }
   }
+  /* Interactive Physics Simulation Engine */
+  .sim-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 13px;
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    margin: 4px 0 10px 0;
+  }
+  .sim-toggle-btn:active { background: var(--accent); color: var(--accent-ink); }
+  .sim-box {
+    display: none;
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--surface-sub);
+    padding: 12px;
+    margin: 6px 0 12px 0;
+  }
+  .sim-box.open { display: block; }
+  .sim-stage {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .sim-stage svg { display: block; width: 100%; height: auto; }
+  .sim-readout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .sim-metric {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sim-metric small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .sim-metric b { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+  .sim-controls { display: grid; gap: 8px; }
+  .sim-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .sim-slider-row label { min-width: 96px; color: var(--ink); }
+  .sim-slider-row input[type="range"] {
+    flex: 1;
+    height: 30px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .sim-slider-row span { min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .sim-btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .sim-btn {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .sim-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .sim-btn.danger { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+  .sim-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .sim-caption { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+  @keyframes simBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
 </style>
 </head>
 <body>
@@ -2308,6 +2393,7 @@ function renderBig() {
         </button>
         <div class="acc-body" id="acc-${b.id}">
           ${BIG_DIAGRAMS[b.id] ? `<div class="svg-box">${BIG_DIAGRAMS[b.id].svg}<div style="font-size:12px; color:#5c5953; font-weight:600; margin-top:4px; text-align:left;">${BIG_DIAGRAMS[b.id].cap}</div></div>` : ""}
+          ${SIMS[b.id] ? `<button class="sim-toggle-btn" type="button" data-sim-toggle="${b.id}">▶ Run Live Simulation</button><div class="sim-box" id="sim-${b.id}"></div>` : ""}
           <p style="margin-top:0;">${b.a}</p>
           <div class="btn-row">
             <button class="btn btn-ok" type="button" data-mark="${b.id}" data-val="ok">Got it</button>
@@ -2325,6 +2411,21 @@ function renderBig() {
       const open = body.classList.toggle("open");
       btn.setAttribute("aria-expanded", String(open));
       btn.querySelector(".acc-chev").textContent = open ? "Hide" : "Show";
+      if (!open) stopSim(btn.dataset.acc);
+    };
+  });
+  el.querySelectorAll("[data-sim-toggle]").forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.simToggle;
+      const box = document.getElementById("sim-" + id);
+      const opening = !box.classList.contains("open");
+      box.classList.toggle("open", opening);
+      btn.textContent = opening ? "■ Close Simulation" : "▶ Run Live Simulation";
+      if (opening) {
+        if (SIMS[id]) SIMS[id](box);
+      } else {
+        stopSim(id);
+      }
     };
   });
   el.querySelectorAll("[data-mark]").forEach(btn => {
@@ -2512,6 +2613,601 @@ newPracticeNum();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
+
+// ==================== INTERACTIVE SIMULATIONS (PHASE 1: b1, b2, b3, b5, b9, b10) ====================
+const ACTIVE_SIMS = {};
+function stopSim(id) {
+  if (ACTIVE_SIMS[id]) {
+    cancelAnimationFrame(ACTIVE_SIMS[id]);
+    delete ACTIVE_SIMS[id];
+  }
+}
+function stopAllSims() { Object.keys(ACTIVE_SIMS).forEach(stopSim); }
+
+const SIMS = {
+  // b1: SCR V-I Curve, IL, IH, Reverse Blocking, Forward Blocking, Forward Conduction
+  b1(box) {
+    stopSim("b1");
+    let vSet = 60, loadR = 10, iG = 2, latched = false, phase = 0;
+    const iH = 1.0, iL = 2.5;
+    box.innerHTML = `
+      <div class="sim-stage">
+        <svg viewBox="0 0 420 205" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left: 4-layer PNPN structure -->
+          <text x="86" y="16" font-size="10.5" font-weight="800" fill="#141413" text-anchor="middle">PNPN Layers &amp; Junctions</text>
+          <text x="86" y="34" font-size="9.5" font-weight="800" fill="#991b1b" text-anchor="middle" id="b1-anode-lbl">Anode (A) +</text>
+          <rect x="38" y="40" width="96" height="28" fill="#fcecec" stroke="#991b1b" stroke-width="1.4"/>
+          <text x="86" y="58" font-size="11" font-weight="800" fill="#991b1b" text-anchor="middle">P</text>
+          <rect id="b1-j1" x="38" y="66" width="96" height="5" fill="#166534"/>
+          <text x="140" y="72" font-size="8.5" font-weight="800" fill="#5c5953">J1</text>
+
+          <rect x="38" y="71" width="96" height="28" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.4"/>
+          <text x="86" y="89" font-size="11" font-weight="800" fill="#0f5c5c" text-anchor="middle">N</text>
+          <rect id="b1-j2" x="38" y="97" width="96" height="6" fill="#991b1b"/>
+          <text x="140" y="103" font-size="8.5" font-weight="800" fill="#5c5953">J2</text>
+
+          <rect x="38" y="103" width="96" height="28" fill="#fcecec" stroke="#991b1b" stroke-width="1.4"/>
+          <text x="86" y="121" font-size="11" font-weight="800" fill="#991b1b" text-anchor="middle">P</text>
+          <line x1="12" y1="117" x2="38" y2="117" stroke="#166534" stroke-width="2.2"/>
+          <text x="10" y="112" font-size="8.5" font-weight="800" fill="#166534">G</text>
+          <rect id="b1-j3" x="38" y="129" width="96" height="5" fill="#166534"/>
+          <text x="140" y="135" font-size="8.5" font-weight="800" fill="#5c5953">J3</text>
+
+          <rect x="38" y="134" width="96" height="28" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.4"/>
+          <text x="86" y="152" font-size="11" font-weight="800" fill="#0f5c5c" text-anchor="middle">N</text>
+          <text x="86" y="177" font-size="9.5" font-weight="800" fill="#141413" text-anchor="middle" id="b1-cath-lbl">Cathode (K) −</text>
+
+          <!-- Current particle line inside PNPN -->
+          <line id="b1-flow" x1="86" y1="38" x2="86" y2="164" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6,9" opacity="0"/>
+
+          <!-- Right: Live V-I Curve -->
+          <text x="295" y="16" font-size="10.5" font-weight="800" fill="#141413" text-anchor="middle">Live V-I Operating Point</text>
+          <line x1="175" y1="122" x2="405" y2="122" stroke="#141413" stroke-width="1.4"/>
+          <line x1="275" y1="26" x2="275" y2="188" stroke="#141413" stroke-width="1.4"/>
+          <path d="M 275,122 L 368,118 Q 388,116 390,104 C 384,92 318,90 302,84 L 308,30" fill="none" stroke="#991b1b" stroke-width="2"/>
+          <path d="M 275,122 L 208,126 Q 192,128 190,180" fill="none" stroke="#991b1b" stroke-width="2"/>
+          <line x1="275" y1="78" x2="305" y2="78" stroke="#0f5c5c" stroke-width="1" stroke-dasharray="2,2"/>
+          <line x1="275" y1="90" x2="304" y2="90" stroke="#92400e" stroke-width="1" stroke-dasharray="2,2"/>
+          <text x="260" y="81" font-size="8.5" font-weight="800" fill="#0f5c5c">IL</text>
+          <text x="260" y="93" font-size="8.5" font-weight="800" fill="#92400e">IH</text>
+          <text x="378" y="135" font-size="8" font-weight="700">VBO</text>
+          <text x="184" y="116" font-size="8" font-weight="700">VBR</text>
+          <text x="313" y="38" font-size="8" font-weight="700" fill="#991b1b">ON (~1V)</text>
+          <circle id="b1-dot" cx="310" cy="120" r="6" fill="#0f5c5c" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="sim-readout">
+        <div class="sim-metric"><small>State</small><b id="b1-state">FORWARD BLOCK</b></div>
+        <div class="sim-metric"><small>V<sub>AK</sub></small><b id="b1-v">60 V</b></div>
+        <div class="sim-metric"><small>I<sub>A</sub></small><b id="b1-i">0.0 A</b></div>
+        <div class="sim-metric"><small>I<sub>L</sub> / I<sub>H</sub></small><b>2.5 / 1.0 A</b></div>
+      </div>
+      <div class="sim-controls">
+        <div class="sim-slider-row"><label>Supply V<sub>AK</sub></label><input type="range" id="b1-vs" min="-180" max="180" value="60"><span id="b1-vs-lbl">+60 V</span></div>
+        <div class="sim-slider-row"><label>Load R</label><input type="range" id="b1-r" min="5" max="100" value="10"><span id="b1-r-lbl">10 Ω</span></div>
+        <div class="sim-btn-row">
+          <button class="sim-btn primary" type="button" id="b1-gate">Tap Gate Pulse</button>
+          <button class="sim-btn danger" type="button" id="b1-drop">Drop V to 0</button>
+          <button class="sim-btn" type="button" id="b1-rev">Reverse Supply</button>
+        </div>
+      </div>
+      <div class="sim-caption">Try this: Set V<sub>AK</sub> = +60 V, R = 10 Ω → Tap <b>Gate Pulse</b> (I<sub>A</sub> = 6 A &gt; I<sub>L</sub>, latches ON!). Now drag Load R up to 80 Ω so I<sub>A</sub> drops below I<sub>H</sub> = 1.0 A and watch it snap OFF!</div>
+    `;
+    const dot = box.querySelector("#b1-dot");
+    const flow = box.querySelector("#b1-flow");
+    const j1 = box.querySelector("#b1-j1"), j2 = box.querySelector("#b1-j2"), j3 = box.querySelector("#b1-j3");
+    const stEl = box.querySelector("#b1-state"), vEl = box.querySelector("#b1-v"), iEl = box.querySelector("#b1-i");
+    const vsS = box.querySelector("#b1-vs"), rS = box.querySelector("#b1-r");
+
+    function updateLogic(fromGate = false) {
+      vSet = Number(vsS.value);
+      loadR = Number(rS.value);
+      box.querySelector("#b1-vs-lbl").textContent = (vSet >= 0 ? "+" : "") + vSet + " V";
+      box.querySelector("#b1-r-lbl").textContent = loadR + " Ω";
+      box.querySelector("#b1-anode-lbl").textContent = vSet >= 0 ? "Anode (A) +" : "Anode (A) −";
+      box.querySelector("#b1-cath-lbl").textContent = vSet >= 0 ? "Cathode (K) −" : "Cathode (K) +";
+
+      if (vSet < 0) {
+        latched = false;
+        const rBreak = vSet <= -165;
+        j1.setAttribute("fill", rBreak ? "#f59e0b" : "#991b1b");
+        j1.setAttribute("height", rBreak ? "2" : "8");
+        j2.setAttribute("fill", "#166534");
+        j2.setAttribute("height", "3");
+        j3.setAttribute("fill", rBreak ? "#f59e0b" : "#991b1b");
+        j3.setAttribute("height", rBreak ? "2" : "8");
+        stEl.textContent = rBreak ? "REV BREAKDOWN!" : "REVERSE BLOCK";
+        stEl.style.color = "#991b1b";
+        vEl.textContent = vSet + " V";
+        iEl.textContent = rBreak ? "-8.0 A" : "~0.00 A";
+        flow.setAttribute("opacity", rBreak ? "0.9" : "0");
+        const cx = rBreak ? 192 : Math.max(198, 275 + (vSet / 180) * 82);
+        const cy = rBreak ? 168 : 124;
+        dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+        dot.setAttribute("fill", "#991b1b");
+        return;
+      }
+
+      const potentialI = (vSet - 1) / loadR;
+      if (!latched && (vSet >= 165 || (fromGate && vSet > 2 && potentialI >= iL))) {
+        latched = true;
+      }
+      if (latched && potentialI < iH) {
+        latched = false;
+      }
+
+      if (latched) {
+        j1.setAttribute("fill", "#166534"); j1.setAttribute("height", "2");
+        j2.setAttribute("fill", "#166534"); j2.setAttribute("height", "2");
+        j3.setAttribute("fill", "#166534"); j3.setAttribute("height", "2");
+        stEl.textContent = "LATCHED ON";
+        stEl.style.color = "#166534";
+        vEl.textContent = "1.1 V";
+        iEl.textContent = potentialI.toFixed(1) + " A";
+        flow.setAttribute("opacity", "1");
+        dot.setAttribute("cx", 306);
+        dot.setAttribute("cy", Math.max(32, 92 - Math.min(potentialI, 12) * 5));
+        dot.setAttribute("fill", "#166534");
+      } else {
+        j1.setAttribute("fill", "#166534"); j1.setAttribute("height", "3");
+        j2.setAttribute("fill", "#991b1b"); j2.setAttribute("height", "8");
+        j3.setAttribute("fill", "#166534"); j3.setAttribute("height", "3");
+        stEl.textContent = fromGate && vSet > 2 ? "BELOW IL (NO LATCH)" : "FORWARD BLOCK";
+        stEl.style.color = "#92400e";
+        vEl.textContent = vSet + " V";
+        iEl.textContent = "~0.00 A";
+        flow.setAttribute("opacity", "0");
+        dot.setAttribute("cx", 275 + (vSet / 180) * 110);
+        dot.setAttribute("cy", 120);
+        dot.setAttribute("fill", "#0f5c5c");
+      }
+    }
+    vsS.oninput = () => updateLogic(false);
+    rS.oninput = () => updateLogic(false);
+    box.querySelector("#b1-gate").onclick = () => updateLogic(true);
+    box.querySelector("#b1-drop").onclick = () => { vsS.value = 0; updateLogic(false); };
+    box.querySelector("#b1-rev").onclick = () => { vsS.value = -80; updateLogic(false); };
+    updateLogic(false);
+    function tick() {
+      phase = (phase - 1.2) % 15;
+      flow.setAttribute("stroke-dashoffset", phase);
+      ACTIVE_SIMS.b1 = requestAnimationFrame(tick);
+    }
+    tick();
+  },
+
+  // b2: Two-Transistor Model of SCR (Regenerative Feedback Cascade)
+  b2(box) {
+    stopSim("b2");
+    let alphaSum = 0.25, triggering = false, phase = 0;
+    box.innerHTML = `
+      <div class="sim-stage">
+        <svg viewBox="0 0 360 185" xmlns="http://www.w3.org/2000/svg">
+          <text x="180" y="16" font-size="11" font-weight="800" fill="#141413" text-anchor="middle">Anode (A)</text>
+          <line x1="180" y1="20" x2="180" y2="34" stroke="#141413" stroke-width="2"/>
+          <line x1="100" y1="34" x2="260" y2="34" stroke="#141413" stroke-width="2"/>
+          <rect id="b2-t1" x="62" y="42" width="76" height="46" rx="6" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="2"/>
+          <text x="100" y="62" font-size="11" font-weight="800" fill="#0f5c5c" text-anchor="middle">T1 (PNP)</text>
+          <text x="100" y="77" font-size="9" font-weight="700" text-anchor="middle" id="b2-a1">α1 = 0.12</text>
+          <rect id="b2-t2" x="222" y="96" width="76" height="46" rx="6" fill="#fcecec" stroke="#991b1b" stroke-width="2"/>
+          <text x="260" y="116" font-size="11" font-weight="800" fill="#991b1b" text-anchor="middle">T2 (NPN)</text>
+          <text x="260" y="131" font-size="9" font-weight="700" text-anchor="middle" id="b2-a2">α2 = 0.13</text>
+          <!-- Feedback paths -->
+          <polyline id="b2-p1" points="100,88 100,119 222,119" fill="none" stroke="#0f5c5c" stroke-width="3" stroke-dasharray="6,8" opacity="0.25"/>
+          <polyline id="b2-p2" points="260,34 260,96" fill="none" stroke="#991b1b" stroke-width="3" stroke-dasharray="6,8" opacity="0.25"/>
+          <polyline id="b2-p3" points="260,65 138,65" fill="none" stroke="#991b1b" stroke-width="3" stroke-dasharray="6,8" opacity="0.25"/>
+          <text x="160" y="112" font-size="8.5" font-weight="800" fill="#0f5c5c" text-anchor="middle">C1 feeds B2</text>
+          <text x="195" y="59" font-size="8.5" font-weight="800" fill="#991b1b" text-anchor="middle">C2 feeds B1</text>
+          <!-- Gate -->
+          <line id="b2-gline" x1="158" y1="133" x2="222" y2="133" stroke="#166534" stroke-width="2.2"/>
+          <polygon points="222,133 213,128 213,138" fill="#166534"/>
+          <text x="115" y="137" font-size="9.5" font-weight="800" fill="#166534">Gate Pulse IG</text>
+          <line x1="260" y1="142" x2="260" y2="162" stroke="#141413" stroke-width="2"/>
+          <text x="260" y="176" font-size="11" font-weight="800" fill="#141413" text-anchor="middle">Cathode (K)</text>
+          <!-- Alpha sum meter -->
+          <rect x="20" y="156" width="170" height="12" rx="4" fill="#f0efeb" stroke="#5c5953" stroke-width="1"/>
+          <rect id="b2-bar" x="20" y="156" width="42" height="12" rx="4" fill="#0f5c5c"/>
+          <text x="105" y="151" font-size="8.5" font-weight="800" fill="#141413" text-anchor="middle">α1 + α2 meter (ON at 1.00)</text>
+        </svg>
+      </div>
+      <div class="sim-readout">
+        <div class="sim-metric"><small>α₁ + α₂</small><b id="b2-sum">0.25</b></div>
+        <div class="sim-metric"><small>Denominator</small><b id="b2-den">0.75</b></div>
+        <div class="sim-metric"><small>Anode Current</small><b id="b2-ia">0.01 A</b></div>
+        <div class="sim-metric"><small>State</small><b id="b2-st">OFF</b></div>
+      </div>
+      <div class="sim-btn-row">
+        <button class="sim-btn primary" type="button" id="b2-pulse">Send Gate Pulse (IG)</button>
+        <button class="sim-btn" type="button" id="b2-reset">Reset to OFF</button>
+      </div>
+      <div class="sim-caption">Watch the slow-motion avalanche: tapping Gate wakes T2 → T2 drives T1 → T1 drives T2 harder → <b>α₁ + α₂ reaches 1.00</b> and both transistors lock wide ON!</div>
+    `;
+    const p1 = box.querySelector("#b2-p1"), p2 = box.querySelector("#b2-p2"), p3 = box.querySelector("#b2-p3");
+    const bar = box.querySelector("#b2-bar");
+    box.querySelector("#b2-pulse").onclick = () => { triggering = true; };
+    box.querySelector("#b2-reset").onclick = () => { triggering = false; alphaSum = 0.25; };
+    function tick() {
+      if (triggering && alphaSum < 1) {
+        alphaSum = Math.min(1, alphaSum + 0.008);
+      }
+      const a1 = (alphaSum * 0.48).toFixed(2);
+      const a2 = (alphaSum * 0.52).toFixed(2);
+      const den = Math.max(0.01, 1 - alphaSum);
+      const ia = alphaSum >= 0.995 ? 10.0 : Math.min(9.5, (0.02 / den));
+      box.querySelector("#b2-a1").textContent = "α1 = " + a1;
+      box.querySelector("#b2-a2").textContent = "α2 = " + a2;
+      box.querySelector("#b2-sum").textContent = alphaSum.toFixed(2);
+      box.querySelector("#b2-den").textContent = (1 - alphaSum).toFixed(2);
+      box.querySelector("#b2-ia").textContent = ia.toFixed(2) + " A";
+      const st = box.querySelector("#b2-st");
+      st.textContent = alphaSum >= 0.995 ? "LATCHED ON" : (triggering ? "AVALANCHE..." : "OFF");
+      st.style.color = alphaSum >= 0.995 ? "#166534" : (triggering ? "#92400e" : "#5c5953");
+      bar.setAttribute("width", Math.round(alphaSum * 170));
+      bar.setAttribute("fill", alphaSum >= 0.995 ? "#166534" : "#0f5c5c");
+      const op = 0.2 + alphaSum * 0.8;
+      p1.setAttribute("opacity", op); p2.setAttribute("opacity", op); p3.setAttribute("opacity", op);
+      phase = (phase - (0.5 + alphaSum * 2.5)) % 14;
+      p1.setAttribute("stroke-dashoffset", phase);
+      p2.setAttribute("stroke-dashoffset", phase);
+      p3.setAttribute("stroke-dashoffset", phase);
+      ACTIVE_SIMS.b2 = requestAnimationFrame(tick);
+    }
+    tick();
+  },
+
+  // b3: Natural (AC) & Forced Class C Commutation
+  b3(box) {
+    stopSim("b3");
+    let mode = "C", t1On = true, t2On = false, capPol = 1, t = 0, phase = 0;
+    box.innerHTML = `
+      <div class="sim-stage">
+        <svg viewBox="0 0 360 165" xmlns="http://www.w3.org/2000/svg" id="b3-svg">
+          <g id="b3-c-view">
+            <line x1="40" y1="20" x2="320" y2="20" stroke="#141413" stroke-width="2"/>
+            <text x="180" y="13" font-size="10" font-weight="800" fill="#991b1b" text-anchor="middle">+Vs (DC Supply)</text>
+            <rect x="76" y="34" width="28" height="28" fill="#fbf3e4" stroke="#92400e" stroke-width="1.5"/>
+            <text x="90" y="52" font-size="9" font-weight="800" text-anchor="middle">R1</text>
+            <line x1="90" y1="20" x2="90" y2="34" stroke="#141413" stroke-width="1.6"/>
+            <rect x="256" y="34" width="28" height="28" fill="#fbf3e4" stroke="#92400e" stroke-width="1.5"/>
+            <text x="270" y="52" font-size="9" font-weight="800" text-anchor="middle">R2</text>
+            <line x1="270" y1="20" x2="270" y2="34" stroke="#141413" stroke-width="1.6"/>
+            <line x1="90" y1="62" x2="90" y2="96" stroke="#141413" stroke-width="1.6"/>
+            <line x1="270" y1="62" x2="270" y2="96" stroke="#141413" stroke-width="1.6"/>
+            <!-- Capacitor -->
+            <line x1="90" y1="80" x2="170" y2="80" stroke="#0f5c5c" stroke-width="2"/>
+            <line x1="170" y1="66" x2="170" y2="94" stroke="#0f5c5c" stroke-width="3.2"/>
+            <line x1="190" y1="66" x2="190" y2="94" stroke="#0f5c5c" stroke-width="3.2"/>
+            <line x1="190" y1="80" x2="270" y2="80" stroke="#0f5c5c" stroke-width="2"/>
+            <text id="b3-cl" x="155" y="72" font-size="13" font-weight="800" fill="#0f5c5c">−</text>
+            <text id="b3-cr" x="198" y="72" font-size="13" font-weight="800" fill="#991b1b">+</text>
+            <text x="180" y="58" font-size="9.5" font-weight="800" fill="#0f5c5c" text-anchor="middle">Capacitor C</text>
+            <!-- SCRs -->
+            <rect id="b3-t1" x="66" y="96" width="48" height="32" rx="5" fill="#eaf5ee" stroke="#166534" stroke-width="2"/>
+            <text x="90" y="116" font-size="10.5" font-weight="800" text-anchor="middle">T1 ON</text>
+            <rect id="b3-t2" x="246" y="96" width="48" height="32" rx="5" fill="#f0efeb" stroke="#5c5953" stroke-width="2"/>
+            <text x="270" y="116" font-size="10.5" font-weight="800" text-anchor="middle">T2 OFF</text>
+            <line id="b3-f1" x1="90" y1="20" x2="90" y2="144" stroke="#166534" stroke-width="4" stroke-dasharray="6,9" opacity="0.9"/>
+            <line id="b3-f2" x1="270" y1="20" x2="270" y2="144" stroke="#166534" stroke-width="4" stroke-dasharray="6,9" opacity="0"/>
+            <line x1="40" y1="144" x2="320" y2="144" stroke="#141413" stroke-width="2"/>
+            <text x="180" y="158" font-size="9" font-weight="700" fill="#5c5953" text-anchor="middle">GND (0 V)</text>
+          </g>
+          <g id="b3-ac-view" style="display:none;">
+            <text x="180" y="18" font-size="10" font-weight="800" fill="#141413" text-anchor="middle">Natural AC Commutation (Turns OFF at zero crossing)</text>
+            <line x1="24" y1="90" x2="336" y2="90" stroke="#141413" stroke-width="1.4"/>
+            <path d="M 24,90 Q 98,10 172,90 Q 246,170 320,90" fill="none" stroke="#0f5c5c" stroke-width="2.2"/>
+            <path d="M 24,90 Q 98,10 172,90" fill="rgba(22,101,52,0.16)"/>
+            <circle id="b3-ac-dot" cx="24" cy="90" r="7" fill="#166534"/>
+            <text x="98" y="114" font-size="9" font-weight="800" fill="#166534" text-anchor="middle">SCR ON (+half)</text>
+            <text x="246" y="76" font-size="9" font-weight="800" fill="#991b1b" text-anchor="middle">SCR OFF (−half)</text>
+          </g>
+        </svg>
+      </div>
+      <div class="sim-readout">
+        <div class="sim-metric"><small>Mode</small><b id="b3-mode">Class C (DC)</b></div>
+        <div class="sim-metric"><small>T1</small><b id="b3-s1">ON</b></div>
+        <div class="sim-metric"><small>T2</small><b id="b3-s2">OFF</b></div>
+        <div class="sim-metric"><small>C Polarity</small><b id="b3-cp">− | +</b></div>
+      </div>
+      <div class="sim-btn-row">
+        <button class="sim-btn active" type="button" id="b3-mc">DC Class C</button>
+        <button class="sim-btn" type="button" id="b3-mac">AC Natural</button>
+        <button class="sim-btn primary" type="button" id="b3-ft1">Fire T1</button>
+        <button class="sim-btn primary" type="button" id="b3-ft2">Fire T2</button>
+      </div>
+      <div class="sim-caption">Tap <b>Fire T2</b> — Capacitor C puts −Vs across T1, turning T1 OFF immediately! Toggle <b>AC Natural</b> to see it turn OFF by itself at zero crossing.</div>
+    `;
+    const sync = () => {
+      box.querySelector("#b3-c-view").style.display = mode === "C" ? "" : "none";
+      box.querySelector("#b3-ac-view").style.display = mode === "AC" ? "" : "none";
+      box.querySelector("#b3-mc").classList.toggle("active", mode === "C");
+      box.querySelector("#b3-mac").classList.toggle("active", mode === "AC");
+      box.querySelector("#b3-mode").textContent = mode === "C" ? "Class C (DC)" : "AC Natural";
+      box.querySelector("#b3-t1").setAttribute("fill", t1On ? "#eaf5ee" : "#f0efeb");
+      box.querySelector("#b3-t1").setAttribute("stroke", t1On ? "#166534" : "#5c5953");
+      box.querySelector("#b3-t2").setAttribute("fill", t2On ? "#eaf5ee" : "#f0efeb");
+      box.querySelector("#b3-t2").setAttribute("stroke", t2On ? "#166534" : "#5c5953");
+      box.querySelector("#b3-f1").setAttribute("opacity", t1On ? "0.9" : "0");
+      box.querySelector("#b3-f2").setAttribute("opacity", t2On ? "0.9" : "0");
+      box.querySelector("#b3-s1").textContent = t1On ? "ON" : "OFF";
+      box.querySelector("#b3-s2").textContent = t2On ? "ON" : "OFF";
+      box.querySelector("#b3-cl").textContent = capPol === 1 ? "−" : "+";
+      box.querySelector("#b3-cr").textContent = capPol === 1 ? "+" : "−";
+      box.querySelector("#b3-cp").textContent = capPol === 1 ? "− | +" : "+ | −";
+      const txt1 = box.querySelector("#b3-t1").nextElementSibling;
+      const txt2 = box.querySelector("#b3-t2").nextElementSibling;
+      txt1.textContent = t1On ? "T1 ON" : "T1 OFF";
+      txt2.textContent = t2On ? "T2 ON" : "T2 OFF";
+    };
+    box.querySelector("#b3-mc").onclick = () => { mode = "C"; sync(); };
+    box.querySelector("#b3-mac").onclick = () => { mode = "AC"; sync(); };
+    box.querySelector("#b3-ft1").onclick = () => { mode = "C"; t1On = true; t2On = false; capPol = 1; sync(); };
+    box.querySelector("#b3-ft2").onclick = () => { mode = "C"; t1On = false; t2On = true; capPol = -1; sync(); };
+    sync();
+    function tick() {
+      phase = (phase - 1.5) % 15;
+      box.querySelector("#b3-f1").setAttribute("stroke-dashoffset", phase);
+      box.querySelector("#b3-f2").setAttribute("stroke-dashoffset", phase);
+      if (mode === "AC") {
+        t = (t + 0.025) % (Math.PI * 2);
+        const x = 24 + (t / (Math.PI * 2)) * 296;
+        const y = 90 - Math.sin(t) * 40;
+        const dot = box.querySelector("#b3-ac-dot");
+        dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+        const on = Math.sin(t) > 0;
+        dot.setAttribute("fill", on ? "#166534" : "#991b1b");
+        box.querySelector("#b3-s1").textContent = on ? "ON" : "OFF (Natural)";
+      }
+      ACTIVE_SIMS.b3 = requestAnimationFrame(tick);
+    }
+    tick();
+  },
+
+  // b5: Power Diode Reverse Recovery (Soft vs Snappy + L·di/dt Spike)
+  b5(box) {
+    stopSim("b5");
+    let soft = true, didt = 50, t = 0;
+    box.innerHTML = `
+      <div class="sim-stage">
+        <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg">
+          <line x1="20" y1="68" x2="342" y2="68" stroke="#141413" stroke-width="1.4"/>
+          <line x1="36" y1="12" x2="36" y2="142" stroke="#141413" stroke-width="1.4"/>
+          <text x="16" y="22" font-size="9" font-weight="800">IF</text>
+          <path id="b5-wave" d="" fill="none" stroke="#991b1b" stroke-width="2.6"/>
+          <circle id="b5-dot" cx="36" cy="30" r="5.5" fill="#0f5c5c"/>
+          <text id="b5-spike" x="210" y="24" font-size="10" font-weight="800" fill="#991b1b" opacity="0">⚠ High L·di/dt Spike!</text>
+          <text x="120" y="140" font-size="8.5" font-weight="800" fill="#0f5c5c" id="b5-lab-ta">ta</text>
+          <text x="200" y="140" font-size="8.5" font-weight="800" fill="#166534" id="b5-lab-tb">tb</text>
+        </svg>
+      </div>
+      <div class="sim-readout">
+        <div class="sim-metric"><small>Softness S</small><b id="b5-s">1.0 (Soft)</b></div>
+        <div class="sim-metric"><small>t<sub>rr</sub> = t<sub>a</sub> + t<sub>b</sub></small><b id="b5-trr">4.0 µs</b></div>
+        <div class="sim-metric"><small>I<sub>RM</sub></small><b id="b5-irm">10 A</b></div>
+        <div class="sim-metric"><small>Spike Risk</small><b id="b5-risk">Low</b></div>
+      </div>
+      <div class="sim-controls">
+        <div class="sim-slider-row"><label>di/dt Slope</label><input type="range" id="b5-didt" min="20" max="100" value="50"><span id="b5-dl">50 A/µs</span></div>
+        <div class="sim-btn-row">
+          <button class="sim-btn active" type="button" id="b5-soft">Soft Recovery (S ≈ 1)</button>
+          <button class="sim-btn" type="button" id="b5-snap">Snappy (S ≈ 0.25)</button>
+        </div>
+      </div>
+      <div class="sim-caption">Compare <b>Soft</b> vs <b>Snappy</b>: when current snaps back too fast (small tb/ta), an inductor produces a dangerous voltage spike!</div>
+    `;
+    const wave = box.querySelector("#b5-wave"), dot = box.querySelector("#b5-dot"), spike = box.querySelector("#b5-spike");
+    function draw() {
+      const ta = 48 - didt * 0.16;
+      const tb = soft ? ta * 1.15 : ta * 0.28;
+      const irm = 26 + didt * 0.34;
+      const x0 = 96, xPeak = x0 + ta, xEnd = xPeak + tb;
+      const d = `M 36,30 L ${x0 - 20},30 L ${x0},68 L ${xPeak},${68 + irm} Q ${xPeak + tb * 0.45},${68 + irm * 0.65} ${xEnd},70 L 336,68`;
+      wave.setAttribute("d", d);
+      spike.setAttribute("opacity", soft ? "0" : "1");
+      box.querySelector("#b5-lab-ta").setAttribute("x", x0 + ta / 2 - 4);
+      box.querySelector("#b5-lab-tb").setAttribute("x", xPeak + tb / 2 - 4);
+      const S = soft ? 1.15 : 0.28;
+      box.querySelector("#b5-s").textContent = soft ? "1.15 (Soft)" : "0.28 (Snappy)";
+      box.querySelector("#b5-trr").textContent = ((ta + tb) * 0.06).toFixed(1) + " µs";
+      box.querySelector("#b5-irm").textContent = (irm * 0.22).toFixed(1) + " A";
+      const rk = box.querySelector("#b5-risk");
+      rk.textContent = soft ? "Low" : "HIGH!";
+      rk.style.color = soft ? "#166534" : "#991b1b";
+      box.querySelector("#b5-soft").classList.toggle("active", soft);
+      box.querySelector("#b5-snap").classList.toggle("active", !soft);
+      box.querySelector("#b5-dl").textContent = didt + " A/µs";
+      return { x0, xPeak, xEnd, irm };
+    }
+    box.querySelector("#b5-didt").oninput = (e) => { didt = Number(e.target.value); draw(); };
+    box.querySelector("#b5-soft").onclick = () => { soft = true; draw(); };
+    box.querySelector("#b5-snap").onclick = () => { soft = false; draw(); };
+    let pts = draw();
+    function tick() {
+      pts = draw();
+      t = (t + 0.008) % 1;
+      const x = 36 + t * 300;
+      let y = 68;
+      if (x < pts.x0 - 20) y = 30;
+      else if (x < pts.x0) y = 30 + ((x - (pts.x0 - 20)) / 20) * 38;
+      else if (x < pts.xPeak) y = 68 + ((x - pts.x0) / (pts.xPeak - pts.x0)) * pts.irm;
+      else if (x < pts.xEnd) y = 68 + pts.irm * (1 - (x - pts.xPeak) / (pts.xEnd - pts.xPeak));
+      dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+      ACTIVE_SIMS.b5 = requestAnimationFrame(tick);
+    }
+    tick();
+  },
+
+  // b9: On-Line vs Off-Line UPS Blackout Test
+  b9(box) {
+    stopSim("b9");
+    let online = true, mainsOk = true, blinkTimer = 0, phase = 0;
+    box.innerHTML = `
+      <div class="sim-stage">
+        <svg viewBox="0 0 380 120" xmlns="http://www.w3.org/2000/svg">
+          <text x="190" y="16" font-size="10.5" font-weight="800" fill="#141413" text-anchor="middle" id="b9-title">ON-LINE UPS (Zero Transfer Time)</text>
+          <rect x="8" y="42" width="54" height="32" rx="4" fill="#eaf5ee" stroke="#166534" stroke-width="1.6" id="b9-mains"/>
+          <text x="35" y="61" font-size="8.5" font-weight="800" text-anchor="middle">Mains</text>
+          <rect x="86" y="42" width="66" height="32" rx="4" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.5"/>
+          <text x="119" y="61" font-size="8.5" font-weight="800" text-anchor="middle">Rectifier</text>
+          <rect x="132" y="84" width="64" height="26" rx="4" fill="#eaf5ee" stroke="#166534" stroke-width="1.5"/>
+          <text x="164" y="101" font-size="8.5" font-weight="800" text-anchor="middle">Battery</text>
+          <rect x="180" y="42" width="64" height="32" rx="4" fill="#fbf3e4" stroke="#92400e" stroke-width="1.5"/>
+          <text x="212" y="61" font-size="8.5" font-weight="800" text-anchor="middle">Inverter</text>
+          <rect x="292" y="38" width="76" height="40" rx="6" fill="#eaf5ee" stroke="#166534" stroke-width="2" id="b9-load"/>
+          <text x="330" y="62" font-size="9.5" font-weight="800" text-anchor="middle" id="b9-ltxt">LOAD ON</text>
+          <!-- Animated lines -->
+          <line id="b9-f-main" x1="62" y1="58" x2="292" y2="58" stroke="#166534" stroke-width="3.5" stroke-dasharray="6,8"/>
+          <line id="b9-f-bat" x1="164" y1="84" x2="212" y2="74" stroke="#0f5c5c" stroke-width="3.5" stroke-dasharray="5,7" opacity="0"/>
+          <text x="190" y="32" font-size="8.5" font-weight="800" fill="#991b1b" text-anchor="middle" id="b9-glitch" opacity="0">⚡ 6 ms BLACKOUT BLINK!</text>
+        </svg>
+      </div>
+      <div class="sim-readout">
+        <div class="sim-metric"><small>Mains</small><b id="b9-ms">HEALTHY</b></div>
+        <div class="sim-metric"><small>Transfer Time</small><b id="b9-tt">0 ms</b></div>
+        <div class="sim-metric"><small>Load Status</small><b id="b9-ls">STEADY ON</b></div>
+      </div>
+      <div class="sim-btn-row">
+        <button class="sim-btn active" type="button" id="b9-on">On-Line UPS</button>
+        <button class="sim-btn" type="button" id="b9-off">Off-Line UPS</button>
+        <button class="sim-btn danger" type="button" id="b9-cut">Cut Mains Power!</button>
+      </div>
+      <div class="sim-caption">Try cutting mains in <b>On-Line</b> (0 ms gap, load never blinks) vs <b>Off-Line</b> (6 ms blackout blink while switching to battery)!</div>
+    `;
+    const sync = () => {
+      box.querySelector("#b9-title").textContent = online ? "ON-LINE UPS (Always via Inverter)" : "OFF-LINE UPS (Switchover on Cut)";
+      box.querySelector("#b9-on").classList.toggle("active", online);
+      box.querySelector("#b9-off").classList.toggle("active", !online);
+      box.querySelector("#b9-mains").setAttribute("fill", mainsOk ? "#eaf5ee" : "#fcecec");
+      box.querySelector("#b9-mains").setAttribute("stroke", mainsOk ? "#166534" : "#991b1b");
+      box.querySelector("#b9-ms").textContent = mainsOk ? "HEALTHY" : "POWER CUT";
+      box.querySelector("#b9-ms").style.color = mainsOk ? "#166534" : "#991b1b";
+      box.querySelector("#b9-cut").textContent = mainsOk ? "Cut Mains Power!" : "Restore Mains";
+      box.querySelector("#b9-tt").textContent = online ? "0 ms" : (mainsOk ? "Standby" : "6 ms");
+      box.querySelector("#b9-f-main").setAttribute("opacity", mainsOk ? "1" : "0.15");
+      box.querySelector("#b9-f-bat").setAttribute("opacity", !mainsOk ? "1" : "0");
+    };
+    box.querySelector("#b9-on").onclick = () => { online = true; sync(); };
+    box.querySelector("#b9-off").onclick = () => { online = false; sync(); };
+    box.querySelector("#b9-cut").onclick = () => {
+      mainsOk = !mainsOk;
+      if (!mainsOk && !online) blinkTimer = 38;
+      sync();
+    };
+    sync();
+    function tick() {
+      phase = (phase - 1.5) % 14;
+      box.querySelector("#b9-f-main").setAttribute("stroke-dashoffset", phase);
+      box.querySelector("#b9-f-bat").setAttribute("stroke-dashoffset", phase);
+      const load = box.querySelector("#b9-load"), ltxt = box.querySelector("#b9-ltxt"), glitch = box.querySelector("#b9-glitch");
+      if (blinkTimer > 0) {
+        blinkTimer--;
+        load.setAttribute("fill", "#fcecec");
+        load.setAttribute("stroke", "#991b1b");
+        ltxt.textContent = "BLINK!";
+        glitch.setAttribute("opacity", "1");
+        box.querySelector("#b9-ls").textContent = "BLINKED!";
+      } else {
+        load.setAttribute("fill", "#eaf5ee");
+        load.setAttribute("stroke", "#166534");
+        ltxt.textContent = "LOAD ON";
+        glitch.setAttribute("opacity", "0");
+        box.querySelector("#b9-ls").textContent = "STEADY ON";
+      }
+      ACTIVE_SIMS.b9 = requestAnimationFrame(tick);
+    }
+    tick();
+  },
+
+  // b10: Step-Down (Buck) & Step-Up (Boost) Chopper Simulator
+  b10(box) {
+    stopSim("b10");
+    let boost = false, vs = 220, d = 0.64, f = 1, t = 0;
+    box.innerHTML = `
+      <div class="sim-stage">
+        <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg">
+          <text x="180" y="16" font-size="10.5" font-weight="800" fill="#141413" text-anchor="middle" id="b10-title">STEP-DOWN (BUCK) CHOPPER — Live PWM Output</text>
+          <!-- Switch status -->
+          <rect id="b10-sw" x="18" y="28" width="90" height="28" rx="5" fill="#eaf5ee" stroke="#166534" stroke-width="1.8"/>
+          <text id="b10-swt" x="63" y="46" font-size="9.5" font-weight="800" text-anchor="middle">Switch: ON</text>
+          <rect id="b10-fwd" x="122" y="28" width="110" height="28" rx="5" fill="#f0efeb" stroke="#5c5953" stroke-width="1.6"/>
+          <text id="b10-fwdt" x="177" y="46" font-size="9" font-weight="800" text-anchor="middle">FWD: OFF</text>
+          <!-- Waveform -->
+          <line x1="26" y1="132" x2="340" y2="132" stroke="#141413" stroke-width="1.4"/>
+          <line x1="26" y1="72" x2="26" y2="134" stroke="#141413" stroke-width="1.4"/>
+          <path id="b10-pwm" d="" fill="none" stroke="#991b1b" stroke-width="2.5"/>
+          <line id="b10-avg" x1="26" y1="100" x2="340" y2="100" stroke="#0f5c5c" stroke-width="2" stroke-dasharray="5,4"/>
+          <text id="b10-avgl" x="336" y="95" font-size="9" font-weight="800" fill="#0f5c5c" text-anchor="end">Avg Vo</text>
+          <circle id="b10-dot" cx="26" cy="82" r="5" fill="#0f5c5c"/>
+        </svg>
+      </div>
+      <div class="sim-readout">
+        <div class="sim-metric"><small>Output V<sub>o</sub></small><b id="b10-vo">140.8 V</b></div>
+        <div class="sim-metric"><small>Period T</small><b id="b10-t">1.00 ms</b></div>
+        <div class="sim-metric"><small>T<sub>on</sub></small><b id="b10-ton">0.64 ms</b></div>
+        <div class="sim-metric"><small>T<sub>off</sub></small><b id="b10-toff">0.36 ms</b></div>
+      </div>
+      <div class="sim-controls">
+        <div class="sim-slider-row"><label>Duty Ratio D</label><input type="range" id="b10-d" min="10" max="85" value="64"><span id="b10-dl">0.64</span></div>
+        <div class="sim-slider-row"><label>Supply V<sub>s</sub></label><input type="range" id="b10-vs" min="100" max="400" step="10" value="220"><span id="b10-vl">220 V</span></div>
+        <div class="sim-slider-row"><label>Freq f</label><input type="range" id="b10-f" min="1" max="5" step="0.5" value="1"><span id="b10-fl">1 kHz</span></div>
+        <div class="sim-btn-row">
+          <button class="sim-btn active" type="button" id="b10-buck">Step-Down (Buck)</button>
+          <button class="sim-btn" type="button" id="b10-boost">Step-Up (Boost)</button>
+        </div>
+      </div>
+      <div class="sim-caption">Default values (V<sub>s</sub> = 220 V, D = 0.64, f = 1 kHz) match the exact <b>Mar 2023 &amp; Jan 2026 exam numerical!</b></div>
+    `;
+    const draw = () => {
+      const vo = boost ? (vs / (1 - d)) : (vs * d);
+      const T = 1 / f, ton = d * T, toff = T - ton;
+      box.querySelector("#b10-title").textContent = boost ? "STEP-UP (BOOST) CHOPPER — Vo > Vs" : "STEP-DOWN (BUCK) CHOPPER — Vo < Vs";
+      box.querySelector("#b10-vo").textContent = vo.toFixed(1) + " V";
+      box.querySelector("#b10-t").textContent = T.toFixed(2) + " ms";
+      box.querySelector("#b10-ton").textContent = ton.toFixed(2) + " ms";
+      box.querySelector("#b10-toff").textContent = toff.toFixed(2) + " ms";
+      box.querySelector("#b10-dl").textContent = d.toFixed(2);
+      box.querySelector("#b10-vl").textContent = vs + " V";
+      box.querySelector("#b10-fl").textContent = f + " kHz";
+      box.querySelector("#b10-buck").classList.toggle("active", !boost);
+      box.querySelector("#b10-boost").classList.toggle("active", boost);
+      const cycW = 100;
+      let path = "M 26,132 ";
+      for (let i = 0; i < 3; i++) {
+        const x = 26 + i * cycW;
+        path += `L ${x},82 L ${x + cycW * d},82 L ${x + cycW * d},132 L ${x + cycW},132 `;
+      }
+      box.querySelector("#b10-pwm").setAttribute("d", path);
+      const avgY = 132 - Math.min(50, (d * 50));
+      box.querySelector("#b10-avg").setAttribute("y1", avgY);
+      box.querySelector("#b10-avg").setAttribute("y2", avgY);
+      box.querySelector("#b10-avgl").setAttribute("y", avgY - 4);
+      box.querySelector("#b10-avgl").textContent = "Avg Vo = " + vo.toFixed(1) + " V";
+    };
+    box.querySelector("#b10-d").oninput = (e) => { d = Number(e.target.value) / 100; draw(); };
+    box.querySelector("#b10-vs").oninput = (e) => { vs = Number(e.target.value); draw(); };
+    box.querySelector("#b10-f").oninput = (e) => { f = Number(e.target.value); draw(); };
+    box.querySelector("#b10-buck").onclick = () => { boost = false; draw(); };
+    box.querySelector("#b10-boost").onclick = () => { boost = true; draw(); };
+    draw();
+    function tick() {
+      t = (t + 0.008 * f) % 1;
+      const on = t < d;
+      box.querySelector("#b10-sw").setAttribute("fill", on ? "#eaf5ee" : "#f0efeb");
+      box.querySelector("#b10-swt").textContent = on ? "Switch: ON" : "Switch: OFF";
+      box.querySelector("#b10-fwd").setAttribute("fill", on ? "#f0efeb" : "#fbf3e4");
+      box.querySelector("#b10-fwdt").textContent = on ? "FWD: OFF" : "FWD: CONDUCTING";
+      const x = 26 + t * 100;
+      box.querySelector("#b10-dot").setAttribute("cx", x);
+      box.querySelector("#b10-dot").setAttribute("cy", on ? 82 : 132);
+      ACTIVE_SIMS.b10 = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+};
+
+// Stop active animations when switching main tabs
+document.querySelectorAll("[data-tab]").forEach(b => {
+  b.addEventListener("click", () => stopAllSims());
+});
 
 // Boot
 renderLearn();
