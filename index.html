@@ -1011,6 +1011,7 @@
   </div>
   <div class="bar-right">
     <span class="pct-label" id="globalPct">0%</span>
+    <button class="btn" id="langBtn" type="button" aria-label="Toggle Bengali or English" style="min-height:36px; padding:0 10px; font-size:13px;">EN দেখো</button>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
       <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
@@ -2183,13 +2184,171 @@ const BIG_DIAGRAMS = {
   }
 };
 
+const NOTES_BN = {
+  n1: {
+    analogy: "সহজ কথায় বোঝো: SCR হলো একটা একমুখী ইলেকট্রনিক সুইচ, ঠিক যেন জলের পাইপের একমুখী ভালভ (one-way valve)। সাধারণ অবস্থায় এটা বন্ধ থাকে, কারেন্টকে যেতে দেয় না। এর গায়ে একটা ছোট্ট পিন আছে, নাম <b>Gate</b>। তুমি যখন এই Gate-এ ছোট্ট একটা কারেন্টের টোকা (pulse) দেবে, তখন সুইচটা খট করে খুলে যাবে আর বড় কারেন্ট বইতে শুরু করবে। মজার ব্যাপার হলো, টোকা সরিয়ে নেওয়ার পরেও এটা নিজে থেকেই চালু থাকে, ঠিক দরজার খিল (latch) লাগিয়ে দেওয়ার মতো! যতক্ষণ না কারেন্ট বন্ধ হচ্ছে বা খুব কমে যাচ্ছে, এটা বন্ধ হবে না।",
+    html: `<ul>
+      <li><b>গঠন (Structure):</b> ৪টি লেয়ার (P-N-P-N) ও ৩টি পিন — <b>Anode (A)</b>, <b>Cathode (K)</b> এবং <b>Gate (G)</b>। কারেন্ট শুধু A → K দিকে যায়।</li>
+      <li><b>Reverse Blocking:</b> Anode নেগেটিভ হলে J1 ও J3 জংশন কারেন্ট আটকে দেয় (<code>VBR</code> পর্যন্ত)।</li>
+      <li><b>Forward Blocking (OFF):</b> Anode পজিটিভ কিন্তু Gate বন্ধ থাকলে মাঝের J2 জংশন কারেন্ট আটকায় (<code>VBO</code> পর্যন্ত)।</li>
+      <li><b>Forward Conduction (ON):</b> Gate-এ পজিটিভ পালস দিলেই SCR চালু হয় এবং ভোল্টেজ ড্রপ মাত্র ~<b>1 V</b> থাকে।</li>
+      <li><b>Latching Current (I<sub>L</sub>):</b> Gate পালস সরানোর ঠিক পর SCR-কে <b>চালু রাখতে</b> যতটুকু মিনিমাম কারেন্ট লাগে।</li>
+      <li><b>Holding Current (I<sub>H</sub>):</b> চালু থাকা SCR-কে <b>বন্ধ হওয়া থেকে বাঁচাতে</b> যতটুকু মিনিমাম কারেন্ট লাগে। এর নিচে নামলেই SCR বন্ধ হয়ে যায়।</li>
+    </ul>
+    <div class="formula"><div class="math-row"><span>I<sub>L</sub> &gt; I<sub>H</sub></span></div><div class="math-note">মনে রাখো: I<sub>L</sub> সাধারণত I<sub>H</sub>-এর ২ থেকে ৩ গুণ বেশি</div></div>`
+  },
+  n2: {
+    analogy: "SCR-এর ভেতরে তো কোনো স্প্রিং বা বোতাম নেই, তাহলে একবার Gate-এ টোকা দিলে ও নিজে থেকে চালু থাকে কীভাবে? এটা বোঝার জন্য আমরা SCR-কে দুটো সাধারণ ট্রানজিস্টর হিসেবে ভাগ করে নিই — একটা <b>T1 (PNP)</b> আর একটা <b>T2 (NPN)</b>। এদের এমনভাবে জোড়া থাকে যে প্রথমটার আউটপুট দ্বিতীয়টাকে চালায়, আবার দ্বিতীয়টার আউটপুট প্রথমটাকে আরও জোরে ধাক্কা দেয়! ঠিক যেমন দুই বন্ধু দোলনায় একে অপরকে ধাক্কা দিয়ে দ্রুত ফুল স্পিডে তুলে দেয়। Gate-এ ছোট্ট টোকা দিলে T2 জাগে → T2 জাগায় T1-কে → T1 আরও জোরে জাগায় T2-কে। মুহূর্তের মধ্যে দুটোই পুরো চালু হয়ে লক (latch) হয়ে যায়।",
+    html: `<ul>
+      <li>P-N-P-N লেয়ারকে দুই ভাগে কাটো: <b>T1 (PNP, gain α1)</b> এবং <b>T2 (NPN, gain α2)</b>।</li>
+      <li>T1-এর Collector যুক্ত T2-এর Base-এ, আর T2-এর Collector যুক্ত T1-এর Base-এ।</li>
+      <li>সূত্র: <code>I<sub>A</sub> = I<sub>C1</sub> + I<sub>C2</sub> = α<sub>1</sub>I<sub>A</sub> + α<sub>2</sub>(I<sub>A</sub> + I<sub>G</sub>) + I<sub>CBO1</sub> + I<sub>CBO2</sub></code></li>
+    </ul>
+    <div class="formula"><div class="math-row"><span>I<sub>A</sub> =</span><span class="frac"><span class="num">α<sub>2</sub>I<sub>G</sub> + I<sub>CBO1</sub> + I<sub>CBO2</sub></span><span class="den">1 − (α<sub>1</sub> + α<sub>2</sub>)</span></span></div></div>
+    <p><b>চালু হওয়ার শর্ত (Turn-ON condition):</b> যখন <b>α<sub>1</sub> + α<sub>2</sub> → 1</b> হয়, তখন নিচের মান শূন্যের কাছাকাছি চলে আসে, তাই কারেন্ট I<sub>A</sub> হঠাৎ খুব বেড়ে যায় আর SCR স্থায়ীভাবে চালু (latch) হয়ে যায়!</p>`
+  },
+  n3: {
+    analogy: "SCR চালু করা খুব সহজ (Gate-এ ছোট্ট টোকা দিলেই হয়), কিন্তু <b>Gate দিয়ে SCR বন্ধ করা যায় না!</b> একটা চালু SCR-কে বন্ধ করার পদ্ধতিকেই বলে <b>Commutation</b>। বন্ধ করার একটাই উপায় — এর ভেতরের কারেন্টকে Holding Current (I<sub>H</sub>)-এর নিচে নামিয়ে আনা। ঘরের <b>AC লাইনে</b> প্রতি সেকেন্ডে কারেন্ট নিজে থেকেই শূন্যে নামে, তাই SCR আপনাআপনি বন্ধ হয় (<b>Natural Commutation</b>)। কিন্তু ব্যাটারির <b>DC লাইনে</b> কারেন্ট কখনো শূন্য হয় না! তাই চার্জ করা ক্যাপাসিটর দিয়ে উল্টো ভোল্টেজ মেরে জোর করে SCR বন্ধ করতে হয় (<b>Forced Commutation</b>)।",
+    html: `<div class="table-wrap"><table>
+      <tr><th>ধরন / Class</th><th>নাম</th><th>কীভাবে বন্ধ করে (সহজ কথায়)</th></tr>
+      <tr><td>Natural</td><td>Line Commutation</td><td>AC সাপ্লাই নিজেই প্রতি হাফ-সাইকেলে উল্টে গিয়ে বন্ধ করে</td></tr>
+      <tr><td>Class A</td><td>Load (Self)</td><td>RLC লোডের দুলুনির ফলে কারেন্ট নিজেই শূন্যে নামে</td></tr>
+      <tr><td>Class B</td><td>Resonant Pulse</td><td>LC সার্কিট উল্টো পালস তৈরি করে বন্ধ করে</td></tr>
+      <tr><td>Class C</td><td>Complementary</td><td>দ্বিতীয় SCR চালু করলে চার্জ করা ক্যাপাসিটর প্রথমটাকে বন্ধ করে</td></tr>
+      <tr><td>Class D</td><td>Impulse (Aux)</td><td>একটা বাড়তি (auxiliary) SCR ক্যাপাসিটর দিয়ে মেইন SCR বন্ধ করে</td></tr>
+      <tr><td>Class E</td><td>External Pulse</td><td>বাইরের আলাদা ভোল্টেজ সোর্স দিয়ে উল্টো পালস মারা হয়</td></tr>
+    </table></div>
+    <p><b>Class C মনে রাখার ট্রিক:</b> T1 চালু থাকলে ক্যাপাসিটর C চার্জ হয়ে থাকে। যেই তুমি T2 চালু করবে, অমনি ক্যাপাসিটর C উল্টো ভোল্টেজ (<code>−Vs</code>) T1-এর ওপর ফেলে T1-কে সঙ্গে সঙ্গে বন্ধ করে দেয়!</p>`
+  },
+  n4: {
+    analogy: "ফ্যান বা মোটরের স্পিড কমাতে-বাড়াতে হলে প্রতি সাইকেলে ঠিক নির্দিষ্ট সময়ে SCR-এর Gate-এ টোকা দিতে হয়। <b>UJT (Unijunction Transistor)</b> সার্কিট হলো ঠিক এমন একটা ঘড়ি বা টাইমার যা সময়ে সময়ে ধারালো টোকা (pulse) বানিয়ে দেয়। ভাবো, একটা সরু পাইপের মতো <b>Resistor (R)</b> দিয়ে ধীরে ধীরে একটা ছোট্ট বালতির মতো <b>Capacitor (C)</b>-এ চার্জ জমা হচ্ছে। বালতিটা যখন একটা নির্দিষ্ট উচ্চতায় (<code>V<sub>P</sub></code>) ভরে যায়, তখন UJT হঠাৎ খুলে গিয়ে পুরো চার্জটা এক ঝটকায় Gate-এ ঢেলে দেয় — খট করে SCR চালু হয়! R বা C যত বড় করবে, বালতি ভরতে তত বেশি সময় লাগবে → SCR তত দেরিতে চালু হবে → লোডে কম পাওয়ার যাবে।",
+    html: `<p><b>SCR চালু করার ৫টি উপায়:</b> (১) Gate triggering (সেরা ও সাধারণ), (২) Forward voltage (ক্ষতিকর, এড়িয়ে চলা হয়), (৩) dv/dt (হঠাৎ ভোল্টেজ লাফালে ভুল করে চালু), (৪) অতিরিক্ত তাপমাত্রা (Temperature), (৫) আলো (LASCR)।</p>
+    <ul>
+      <li>R দিয়ে C চার্জ হয়ে <code>V<sub>P</sub> = η·V<sub>BB</sub> + 0.7 V</code>-এ পৌঁছায়।</li>
+      <li>UJT চালু হয়ে R1-এর মধ্য দিয়ে শার্প পজিটিভ পালস পাঠায় Gate-এ।</li>
+    </ul>
+    <div class="formula"><div class="math-row"><span>f ≈</span><span class="frac"><span class="num">1</span><span class="den">R·C·ln(1 / (1 − η))</span></span></div></div>`
+  },
+  n5: {
+    analogy: "পাওয়ার ডায়োড হলো কারেন্টের একমুখী দরজা। এখন ভাবো, একটা গাড়ি খুব স্পিডে ছুটছে — হঠাৎ ব্রেক কষলেই কি গাড়ি সঙ্গে সঙ্গে থেমে যায়? না, একটু এগিয়ে তারপর থামে! ডায়োডেরও ঠিক তাই হয়। যখন ফরওয়ার্ড কারেন্ট চলছে আর তুমি হঠাৎ ভোল্টেজ উল্টে দিয়ে বন্ধ করতে চাও, তখন ভেতরে জমে থাকা বাড়তি চার্জগুলো বেরোনোর জন্য খুব অল্প সময়ের জন্য <b>উল্টো দিকে কারেন্ট (reverse current)</b> বয়ে যায়, তারপর ডায়োড পুরো বন্ধ হয়। যদি খুব ঝটকা দিয়ে বন্ধ হয় (snappy), তবে ভয়ঙ্কর ভোল্টেজ স্পাইক তৈরি হয়ে সার্কিট পুড়ে যেতে পারে। তাই <b>soft recovery</b> ডায়োড ব্যবহার করা হয়।",
+    html: `<ul>
+      <li><b>Reverse Recovery Time (t<sub>rr</sub>):</b> কারেন্ট শূন্যে নামার পর থেকে উল্টো কারেন্ট <code>25% of I<sub>RM</sub></code>-এ নামা পর্যন্ত মোট সময়: <code>t<sub>rr</sub> = t<sub>a</sub> + t<sub>b</sub></code>।</li>
+      <li><b>Softness Factor (S):</b> <code>S = t<sub>b</sub> / t<sub>a</sub></code>। মান <code>S ≈ 1</code> হলে স্মুথ ও নিরাপদ (soft)। খুব কম হলে ঝটকা দিয়ে ভোল্টেজ স্পাইক তৈরি হয় (snappy)।</li>
+      <li><b>Stored Charge:</b> <code>Q<sub>rr</sub> = ½ × I<sub>RM</sub> × t<sub>rr</sub></code>। ফাস্ট ডায়োডের সময় 0.1–5 µs।</li>
+    </ul>`
+  },
+  n6: {
+    analogy: "বড় কারেন্ট বয়ে গেলে প্রতিটি পাওয়ার সুইচ খুব গরম হয়ে যায়। ঠিক যেমন <b>Electrical Resistance</b> কারেন্ট যেতে বাধা দেয়, তেমনই <b>Thermal Resistance (θ)</b> তাপকে বেরিয়ে যেতে বাধা দেয়। শুধু চিপ রাখলে তাপ আটকে চিপ পুড়ে যাবে, তাই ওর গায়ে খাঁজকাটা অ্যালুমিনিয়াম ব্লক লাগানো হয় — একে বলে <b>Heat Sink</b> (ঠিক বাইকের ইঞ্জিনের ফিনের মতো!)। ফিনগুলো তাপকে বাতাসে ছড়িয়ে দেয়। আর সুরক্ষার জন্য: <b>RC Snubber</b> হঠাৎ ভোল্টেজ লাফানো আটকায়, <b>Series Inductor</b> হঠাৎ কারেন্ট লাফানো আটকায়, আর <b>MOV</b> বজ্রপাত বা অতিরিক্ত ভোল্টেজের স্পাইক শুষে নেয়।",
+    html: `<div class="formula"><div class="math-row"><span>θ =</span><span class="frac"><span class="num">T<sub>1</sub> − T<sub>2</sub></span><span class="den">P</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span>θ<sub>sa</sub> =</span><span class="frac"><span class="num">T<sub>j</sub> − T<sub>a</sub></span><span class="den">P</span></span><span>− θ<sub>jc</sub> − θ<sub>cs</sub></span></div><div class="math-note">একক: °C/W · তাপ বের হয় Conduction + Convection পদ্ধতিতে</div></div>
+    <ul>
+      <li><b>RC Snubber (প্যারালালে):</b> <code>dv/dt</code> কমিয়ে ভুল চালু হওয়া (false triggering) আটকায়।</li>
+      <li><b>Inductor L (সিরিজে):</b> <code>di/dt</code> কমিয়ে জংশন পুড়ে যাওয়া আটকায়।</li>
+      <li><b>MOV (প্যারালালে):</b> অতিরিক্ত ভোল্টেজ স্পাইক (over-voltage) থেকে বাঁচায়।</li>
+    </ul>`
+  },
+  n7: {
+    analogy: "দেওয়ালের সকেট দেয় 230 V AC, কিন্তু তোমার ফোনের দরকার মাত্র 5 V DC। পুরনো <b>Linear Regulator</b> বাড়তি ভোল্টেজকে তাপ হিসেবে নষ্ট করে ফেলে — তাই ওটা খুব গরম হয়, ভারী হয়, আর এফিশিয়েন্সি মাত্র 30–60%। আজকের <b>SMPS (তোমার ফোনের চার্জার!)</b> প্রতি সেকেন্ডে ৫০,০০০ বার বিদ্যুৎ চালু-বন্ধ করে ঠিক যতটুকু দরকার ততটুকুই দেয় — তাই এটা ছোট, হালকা এবং 80–95% এফিশিয়েন্ট! আর <b>UPS</b> হলো পাওয়ার কাটের ব্যাকআপ: <b>On-line UPS</b> সবসময়ই ব্যাটারি-ইনভার্টার দিয়ে কম্পিউটার চালায়, তাই কারেন্ট গেলেও এক মুহূর্তের জন্যও কম্পিউটার বন্ধ হয় না (0 ms gap)! <b>Off-line UPS</b> সাধারণ সময়ে মেইন লাইনে চলে, কারেন্ট গেলে 2–10 ms পর ব্যাটারিতে সুইচ করে।",
+    html: `<ul>
+      <li><b>SMPS ধাপসমূহ:</b> AC → Rectifier+Filter → HF MOSFET Switch → ছোট্ট HF Transformer → Fast Diode+LC Filter → Steady DC Out (+ PWM feedback)।</li>
+      <li><b>পাওয়ার সাপ্লাই কন্ট্রোলের ২ উপায়:</b> (১) <b>PWM</b> (ফ্রিকোয়েন্সি ফিক্সড, T<sub>on</sub> বদলায়), (২) <b>FM</b> (T<sub>on</sub> ফিক্সড, ফ্রিকোয়েন্সি বদলায়)।</li>
+      <li><b>On-line UPS:</b> 0 ms গ্যাপ, ক্লিন পাওয়ার (হাসপাতাল, সার্ভার)। <b>Off-line UPS:</b> সস্তা, 2–10 ms গ্যাপ (হোম পিসি)।</li>
+    </ul>`
+  },
+  n8: {
+    analogy: "<b>Chopper</b> হলো DC-কে কমানো-বাড়ানোর সুইচ — ধরো 220 V DC ব্যাটারি থেকে তুমি 140 V DC চাও। সুইচটা খুব দ্রুত চালু-বন্ধ করো: যত বেশি সময় চালু (T<sub>on</sub>) রাখবে, গড় ভোল্টেজ তত বেশি হবে; যত কম সময় চালু রাখবে, ভোল্টেজ তত কম হবে! <b>Inverter</b> হলো চার্জারের উল্টো — ব্যাটারির DC-কে বারবার দিক বদলিয়ে ঘরের AC কারেন্ট বানায়। আর <b>DC মোটরের স্পিড</b>: সাধারণ স্পিডের <i>নিচে</i> নামাতে হলে আর্মেচার ভোল্টেজ (<code>V<sub>a</sub></code>) কমাও; সাধারণ স্পিডের <i>উপরে</i> ওঠাতে হলে ফিল্ড ফ্লাক্স (<code>Φ</code>) কমাও!",
+    html: `<div class="formula"><div class="math-row"><span>V<sub>o</sub> = D·V<sub>s</sub></span><span style="color:var(--muted); margin:0 6px;">|</span><span>V<sub>o</sub> =</span><span class="frac"><span class="num">V<sub>s</sub></span><span class="den">1 − D</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span>N =</span><span class="frac"><span class="num">V<sub>a</sub> − I<sub>a</sub>R<sub>a</sub></span><span class="den">K·Φ</span></span></div><div class="math-note">বামে: Step-down · মাঝে: Step-up · ডানে: DC মোটরের স্পিড</div></div>
+    <ul>
+      <li><b>VSI (Voltage Source Inverter):</b> ইনপুটে স্থির DC ভোল্টেজ; R-L লোডের জন্য ৪টি feedback ডায়োড লাগে।</li>
+      <li><b>CSI (Current Source Inverter):</b> ইনপুটে স্থির DC কারেন্ট (বড় ইন্ডাক্টর); শর্ট-সার্কিটে নিরাপদ।</li>
+      <li><b>Full-Bridge Inverter:</b> T1+T2 চালু (+V<sub>s</sub>), T3+T4 চালু (−V<sub>s</sub>)। হাফ-ব্রিজের চেয়ে ২ গুণ ভোল্টেজ ও ৪ গুণ পাওয়ার!</li>
+      <li><b>দিক পরিবর্তন:</b> আর্মেচার অথবা ফিল্ডের মধ্যে <i>যেকোনো একটার</i> পোলারিটি উল্টে দাও (দুটো একসাথে নয়)।</li>
+    </ul>`
+  },
+  n9: {
+    analogy: "সাধারণ ব্রিজ রেক্টিফায়ার AC-র দুটো হাফ-সাইকেলকেই DC বানিয়ে দেয়। কিন্তু <b>Controlled Bridge Rectifier</b>-এ সাধারণ ডায়োডের বদলে SCR থাকে, তাই প্রতিটি হাফ-সাইকেলের শুরুতে একটু অপেক্ষা করে (firing angle <code>α</code>) চালু করা যায়। যত বেশি দেরি করবে, গড় DC ভোল্টেজ তত কম হবে — এটাই ব্যাটারি চার্জার বা DC মোটর কন্ট্রোলের রহস্য! আর সুইচের তুলনা: <b>MOSFET</b> অসম্ভব ফাস্ট (SMPS ও কম ভোল্টেজের জন্য সেরা), আর <b>IGBT</b> বড় ভোল্টেজ ও হাই পাওয়ার (ইলেকট্রিক ট্রেন, ইন্ডাস্ট্রিয়াল ড্রাইভ, UPS) খুব কম লসে সামলায়।",
+    html: `<div class="formula"><div class="math-row"><span style="font-size:13px; color:var(--muted);">R:</span><span>V<sub>dc</sub> =</span><span class="frac"><span class="num">V<sub>m</sub>(1 + cos α)</span><span class="den">π</span></span><span style="color:var(--muted); margin:0 6px;">|</span><span style="font-size:13px; color:var(--muted);">RL:</span><span>V<sub>dc</sub> =</span><span class="frac"><span class="num">2V<sub>m</sub> cos α</span><span class="den">π</span></span></div></div>
+    <ul>
+      <li><b>Half-controlled (২ SCR + ২ ডায়োড):</b> সস্তা, ১-কোয়াড্র্যান্ট, আউটপুট সবসময় পজিটিভ।</li>
+      <li><b>Full-controlled (৪ SCR):</b> ২-কোয়াড্র্যান্ট, <code>α &gt; 90°</code> হলে ইনভার্টার হিসেবেও চলে।</li>
+      <li><b>IGBT vs MOSFET:</b> MOSFET সবচেয়ে ফাস্ট (&lt;1 kV, SMPS); IGBT হাই ভোল্টেজ (6.5 kV পর্যন্ত, ড্রাইভ, UPS)।</li>
+    </ul>`
+  },
+  n10: {
+    analogy: "<b>Cycloconverter</b> ঘরের 50 Hz AC পাওয়ারকে কোনো ব্যাটারি বা DC ধাপ ছাড়াই এক ধাপে কম ফ্রিকোয়েন্সির AC (যেমন 10 Hz)-এ নামিয়ে আনে — সিমেন্ট কারখানার বিশাল মোটর বা জাহাজের প্রপেলারে এটা লাগে। <b>Dual Converter</b> হলো দুটো ফুল-ব্রিজ রেক্টিফায়ারকে মুখোমুখি লাগানো: একটা মোটরকে সামনে ঘোরায়, অন্যটা পেছনে ঘোরায় (লিফট, ক্রেন, রোলিং মিলে)। আর <b>TRIAC</b> হলো দুটো SCR-কে উল্টো-সমান্তরাল করে একটা Gate দেওয়া — এটাই তোমার বাড়ির সিলিং ফ্যান রেগুলেটর বা লাইট ডিমারের ভেতরে থাকে!",
+    html: `<ul>
+      <li><b>Cycloconverter (১-ধাপে AC→AC):</b> পজিটিভ গ্রুপ পজিটিভ হাফ-সাইকেল বানায়, নেগেটিভ গ্রুপ নেগেটিভ হাফ-সাইকেল বানায়।</li>
+      <li><b>Dual Converter:</b> ২টি ফুল-ব্রিজ ব্যাক-টু-ব্যাক। Non-circulating (একবারে ১টা চলে) ও Circulating (দুটোই চলে, <code>α1+α2=180°</code>)।</li>
+      <li><b>TRIAC ও AC Regulator:</b> ৩ পিন (MT1, MT2, G)। ফায়ারিং অ্যাঙ্গেল <code>α</code> বাড়ালে RMS ভোল্টেজ কমে (ফ্যান, ডিমার, হিটার)।</li>
+    </ul>`
+  },
+  n11: {
+    analogy: "<b>Jones Chopper</b> হলো SCR দিয়ে বানানো পুরনো কিন্তু মজবুত DC চপার, যেখানে একটা স্পেশাল ট্যাপ করা কয়েল (autotransformer) আর ক্যাপাসিটর দিয়ে মেইন SCR-কে জোর করে বন্ধ করা হয়। <b>VFD (Variable Frequency Drive)</b> দিয়ে AC ইন্ডাকশন মোটরের স্পিড কন্ট্রোল করা হয়: ফ্রিকোয়েন্সি কমালে ভোল্টেজকেও একই অনুপাতে কমাতে হয় (<code>V/f</code> স্থির রাখা), নইলে মোটর গরম হয়ে যাবে। আর <b>Opto-isolator (MOC3021)</b>-এর ভেতর একপাশে ছোট্ট LED আর অন্যপাশে আলোর সেন্সর থাকে — তাই কোনো তার না ছুঁয়েই শুধু আলোর রশ্মি দিয়ে তোমার 5 V Arduino নিরাপদে 230 V AC লোড চালাতে পারে!",
+    html: `<ul>
+      <li><b>Jones Chopper (Dec 24):</b> Forced commutation (Class D), ট্যাপড ইন্ডাক্টর ও সহায়ক SCR T2 ব্যবহার করে।</li>
+      <li><b>VFD constant V/f:</b> AC → Rectifier → DC link → PWM Inverter → 3-φ IM। এতে ফ্লাক্স ও টর্ক স্থির থাকে।</li>
+      <li><b>Opto-isolator:</b> <code>5 V MCU → 270 Ω → MOC3021/3041 → 330 Ω → BT136 TRIAC → 230 V লোড</code> (আলাদা গ্রাউন্ড, Snubber, MOV, Fuse)।</li>
+    </ul>`
+  },
+  n12: {
+    analogy: "পরীক্ষায় হঠাৎ নতুন প্রশ্ন এলেও যেন আটকে না যাও, তাই এই ৪টি সহজ পয়েন্ট মনে রাখো: একটা SCR যদি বড় <b>ভোল্টেজ</b> না সইতে পারে, তবে পরপর লাইনে (Series) লাগাও। যদি বড় <b>কারেন্ট</b> না সইতে পারে, তবে পাশাপাশি (Parallel) লাগাও। সাধারণ <b>BJT</b> সুইচ চালু হতে (<code>td+tr</code>) আর বন্ধ হতে (<code>ts+tf</code>) একটু সময় নেয়। <b>3-phase রেক্টিফায়ারে</b> ৩টি (half-wave) বা ৬টি (full-wave) SCR থাকে — এতে খুব স্মুথ DC পাওয়া যায়। আর <b>GTO</b> হলো এমন SCR যা Gate দিয়েই বন্ধ করা যায়, আর <b>LASCR</b> আলো ফেলে চালু করা যায়।",
+    html: `<ul>
+      <li><b>Series / Parallel SCR:</b> Series = বেশি ভোল্টেজ (R ও RC equalisation); Parallel = বেশি কারেন্ট (ছোট R বা inductor)।</li>
+      <li><b>BJT switching time:</b> Turn-ON = <code>t<sub>d</sub> + t<sub>r</sub></code>, Turn-OFF = <code>t<sub>s</sub> + t<sub>f</sub></code>।</li>
+      <li><b>3-phase rectifier:</b> Half-wave = ৩ SCR, Full-wave = ৬ SCR (কম ripple, স্মুথ DC)।</li>
+      <li><b>GTO ও LASCR:</b> GTO Gate দিয়ে ON/OFF দুটোই হয়। LASCR আলো দিয়ে ON হয় (HVDC আইসোলেশন)।</li>
+    </ul>`
+  }
+};
+
+const BIG_BN = {
+  b1: "সহজভাবে লেখো: SCR-এর ৩টি অবস্থা আছে: (১) <b>Reverse Blocking:</b> Anode নেগেটিভ থাকলে J1 ও J3 কারেন্ট আটকায়। (২) <b>Forward Blocking:</b> Anode পজিটিভ কিন্তু Gate বন্ধ থাকলে মাঝের J2 কারেন্ট আটকায়। (৩) <b>Forward Conduction:</b> Gate পালস দিলে চালু হয়, ভোল্টেজ ড্রপ মাত্র ~1 V। <b>Latching Current (I<sub>L</sub>):</b> Gate পালস সরানোর ঠিক পরে SCR-কে চালু রাখতে যে মিনিমাম কারেন্ট লাগে। <b>Holding Current (I<sub>H</sub>):</b> চালু SCR-কে বন্ধ হওয়া থেকে আটকাতে যে মিনিমাম কারেন্ট লাগে। সবসময় <b>I<sub>L</sub> &gt; I<sub>H</sub></b> (প্রায় ২–৩ গুণ)।",
+  b2: "SCR-এর ৪টি লেয়ারকে (P-N-P-N) দুটো ট্রানজিস্টরে ভাগ করো: <b>T1 (PNP, gain α1)</b> ও <b>T2 (NPN, gain α2)</b>। T1-এর Collector যায় T2-এর Base-এ, আর T2-এর Collector যায় T1-এর Base-এ। তাই সূত্র দাঁড়ায়: <code>I<sub>A</sub> = (α<sub>2</sub>I<sub>G</sub> + I<sub>CBO1</sub> + I<sub>CBO2</sub>) / [1 − (α<sub>1</sub> + α<sub>2</sub>)]</code>। যখন <b>α<sub>1</sub> + α<sub>2</sub> → 1</b> হয়, তখন নিচের অংশ শূন্য হয়ে যায় এবং পজিটিভ ফিডব্যাকের ফলে দুটো ট্রানজিস্টরই ফুল চালু (latch) হয়ে যায়।",
+  b3: "<b>Natural Commutation:</b> ঘরের AC লাইন প্রতি হাফ-সাইকেলে নিজে থেকেই শূন্য হয় বলে SCR আপনাআপনি বন্ধ হয়। <b>Forced Commutation:</b> ব্যাটারির DC লাইনে কারেন্ট শূন্য হয় না, তাই ক্যাপাসিটর/ইন্ডাক্টর দিয়ে জোর করে বন্ধ করতে হয় (Class A থেকে E)। <b>Class C-তে</b> T1 চালু থাকলে ক্যাপাসিটর C চার্জ হয়ে থাকে; যেই তুমি T2 চালু করবে, C-এর উল্টো ভোল্টেজ (−V<sub>s</sub>) T1-কে সঙ্গে সঙ্গে বন্ধ করে দেয়!",
+  b4: "<b>৫টি Triggering উপায়:</b> Gate (সাধারণ ও সেরা), Forward Voltage, dv/dt, Temperature, ও Light (LASCR)। <b>UJT সার্কিট:</b> R দিয়ে C ধীরে ধীরে চার্জ হয়। যখন ভোল্টেজ <code>V<sub>P</sub> = η·V<sub>BB</sub> + 0.7 V</code>-এ পৌঁছায়, UJT চালু হয়ে R1-এর মধ্য দিয়ে শার্প পজিটিভ পালস পাঠায় SCR-এর Gate-এ। ফ্রিকোয়েন্সি <code>f ≈ 1 / [R·C·ln(1/(1−η))]</code>। R বা C বাড়ালে ফায়ারিং অ্যাঙ্গেল α বাড়ে।",
+  b5: "ডায়োড চালু থাকার সময় হঠাৎ রিভার্স বায়াস দিলে ভেতরে জমে থাকা চার্জের জন্য কিছুক্ষণ উল্টো কারেন্ট বয়ে যায়। <b>Reverse Recovery Time (t<sub>rr</sub> = t<sub>a</sub> + t<sub>b</sub>):</b> শূন্য থেকে উল্টো কারেন্ট 25% I<sub>RM</sub>-এ নামা পর্যন্ত মোট সময়। <b>Softness Factor (S = t<sub>b</sub> / t<sub>a</sub>):</b> S ≈ 1 হলে স্মুথ ও নিরাপদ (soft), খুব ছোট হলে ঝটকা দিয়ে ভোল্টেজ স্পাইক (L·di/dt) হয়। ফাস্ট ডায়োড: 0.1–5 µs।",
+  b6: "<b>Thermal Resistance (θ):</b> তাপ বেরিয়ে যেতে যে বাধা পায়। সূত্র: <code>θ = (T<sub>1</sub> − T<sub>2</sub>) / P</code> (একক: °C/W)। তাপের রাস্তা: <code>T<sub>j</sub> → [θ<sub>jc</sub>] → T<sub>c</sub> → [θ<sub>cs</sub>] → T<sub>s</sub> → [θ<sub>sa</sub>] → T<sub>a</sub></code>। অ্যালুমিনিয়াম ফিনযুক্ত <b>Heat Sink</b> ক্ষেত্রফল বাড়িয়ে Conduction ও Convection-এর মাধ্যমে তাপ বাতাসে ছড়িয়ে দেয়, যাতে চিপ (~125°C)-এর নিচে নিরাপদ থাকে।",
+  b7: "<b>RC Snubber:</b> SCR-এর সঙ্গে প্যারালালে লাগানো R ও C। ক্যাপাসিটর হঠাৎ ভোল্টেজ লাফানো (<code>dv/dt</code>) কমায় যাতে ভুল চালু না হয়, আর রেজিস্টর ডিসচার্জ কারেন্ট সামলায়। <b>Series Inductor (L):</b> হঠাৎ কারেন্ট লাফানো (<code>di/dt</code>) আটকায়। <b>MOV (Metal Oxide Varistor):</b> অতিরিক্ত ভোল্টেজের স্পাইক (over-voltage) এলে নিজে শর্ট হয়ে স্পাইকটা শুষে নেয়।",
+  b8: "<b>SMPS-এর ধাপ:</b> AC → Rectifier+Filter → HF MOSFET → ছোট্ট HF Transformer → Fast Diode+LC Filter → Steady DC Out (+ PWM feedback)। <b>Linear-এর চেয়ে সুবিধা:</b> এফিশিয়েন্সি 80–95% (Linear-এ 30–60%), আকারে খুব ছোট ও হালকা, কম গরম হয়, স্টেপ-আপ ও স্টেপ-ডাউন দুটোই সম্ভব। অসুবিধা: সার্কিট জটিল ও EMI নয়েজ বেশি।",
+  b9: "<b>On-Line UPS:</b> Mains → Rectifier → (Battery) → Inverter → Static Switch → Load (+ bypass লাইন)। এখানে লোড সবসময় ইনভার্টার থেকেই পাওয়ার পায় — তাই কারেন্ট গেলেও <b>0 ms গ্যাপ</b>, কোনো ব্লিঙ্ক হয় না! <b>Off-Line UPS:</b> স্বাভাবিক সময়ে মেইন লাইনে চলে, কারেন্ট গেলে 2–10 ms সময় লাগে ব্যাটারিতে আসতে, তবে দাম কম।",
+  b10: "<b>Step-Down Chopper:</b> ফিক্সড DC থেকে কম ভ্যারিয়েবল DC বানায়। সুইচ ON থাকলে (<code>T<sub>on</sub></code>) লোডে ভোল্টেজ <code>v<sub>o</sub> = V<sub>s</sub></code>। সুইচ OFF থাকলে (<code>T<sub>off</sub></code>) ফ্রিহুইলিং ডায়োড দিয়ে কারেন্ট ঘুরে <code>v<sub>o</sub> = 0</code> হয়। গড় ভোল্টেজ: <code>V<sub>o</sub> = (T<sub>on</sub> / T) × V<sub>s</sub> = D × V<sub>s</sub></code>। কন্ট্রোল: PWM বা FM।",
+  b11: "<b>VSI:</b> ইনপুটে স্থির DC ভোল্টেজ, R-L লোডে ৪টি feedback ডায়োড লাগে। <b>CSI:</b> ইনপুটে স্থির DC কারেন্ট, শর্ট-সার্কিটে নিরাপদ। <b>1-φ Full-Bridge Inverter:</b> প্রথম অর্ধেকে T1+T2 চালু (+V<sub>s</sub>), পরের অর্ধেকে T3+T4 চালু (−V<sub>s</sub>)। পাওয়ার সাপ্লাই কন্ট্রোলের ২টি সাধারণ উপায়: <b>PWM</b> ও <b>Frequency Modulation (FM)</b>।",
+  b12: "মোটরের স্পিডের সূত্র: <code>N = (V<sub>a</sub> − I<sub>a</sub>R<sub>a</sub>) / (K·Φ)</code>। (১) <b>Armature Voltage Control (V<sub>a</sub>):</b> সাধারণ স্পিডের নিচে কন্ট্রোল (constant torque)। (২) <b>Field Flux Control (Φ):</b> সাধারণ স্পিডের উপরে কন্ট্রোল (constant power)। (৩) <b>Armature Resistance (R<sub>a</sub>):</b> বেশি তাপ নষ্ট হয়। <b>দিক বদলাতে:</b> আর্মেচার অথবা ফিল্ডের মধ্যে <i>যেকোনো একটার</i> পোলারিটি উল্টাও (দুটো একসাথে নয়)।",
+  b13: "<b>1-φ Full-Wave Bridge Rectifier:</b> পজিটিভ হাফ-সাইকেলে α কোণে T1+T2 চালু, নেগেটিভ হাফ-সাইকেলে π+α কোণে T3+T4 চালু। R লোডের গড় ভোল্টেজ: <code>V<sub>dc</sub> = V<sub>m</sub>(1 + cos α) / π</code>। <b>Half vs Full control:</b> Half-এ ২টি SCR + ২টি ডায়োড (সস্তা, ১-কোয়াড্র্যান্ট); Full-এ ৪টি SCR (দামী, ২-কোয়াড্র্যান্ট, ইনভার্টার হিসেবেও চলে)।",
+  b14: "<b>MOSFET:</b> ভোল্টেজ-কন্ট্রোলড, সবচেয়ে ফাস্ট (MHz), &lt;1 kV — তাই হাই-ফ্রিকোয়েন্সি ইনভার্টার ও SMPS-এ সেরা। <b>IGBT:</b> ভোল্টেজ-কন্ট্রোলড, মিডিয়াম স্পিড (20–50 kHz), হাই ভোল্টেজ (6.5 kV পর্যন্ত), কম অন-স্টেট লস — তাই বড় মোটর ড্রাইভ ও UPS-এ সেরা। <b>BJT:</b> কারেন্ট-কন্ট্রোলড ও স্লো।",
+  b15: "<b>Freewheeling Diode (FWD):</b> ইন্ডাক্টিভ (R-L) লোডের সঙ্গে উল্টো করে প্যারালালে লাগানো হয়। সুইচ বন্ধ হলে কয়েলের জমানো কারেন্ট FWD দিয়ে নিরাপদে ঘুরে বেরিয়ে যায় — ভোল্টেজ স্পাইক ও নেগেটিভ ডিপ আটকায়। <b>Cycloconverter:</b> এক ধাপে AC ফ্রিকোয়েন্সি বদলায় (DC লিংক ছাড়াই)। ব্যবহার: সিমেন্ট মিল, জাহাজের প্রপেলার।",
+  b16: "<b>TRIAC:</b> ৩ পিনযুক্ত (MT1, MT2, G) উভমুখী সুইচ — দুটো SCR উল্টো-সমান্তরালে জোড়া। <b>Phase-Control AC Regulator:</b> প্রতি হাফ-সাইকেলের শুরুতে α পরিমাণ দেরি করে চালু করলে লোডের RMS ভোল্টেজ কমে যায়। ব্যবহার: সিলিং ফ্যান রেগুলেটর, লাইট ডিমার, হিটার কন্ট্রোল।",
+  b17: "<b>1-φ Half-Wave Controlled Rectifier:</b> ১টি SCR থাকে। পজিটিভ হাফ-সাইকেলে α থেকে π পর্যন্ত চালু থাকে, নেগেটিভ হাফ-সাইকেলে বন্ধ (0 V)। গড় আউটপুট ভোল্টেজ: <code>V<sub>dc</sub> = V<sub>m</sub>(1 + cos α) / (2π)</code>।",
+  b18: "<b>Jones Chopper:</b> ফোর্সড কমিউটেশন (Class D) SCR চপার। মেইন SCR T1, সহায়ক SCR T2, ক্যাপাসিটর C এবং একটা ট্যাপড ইন্ডাক্টর (autotransformer) থাকে। <b>Dual Converter ব্যবহার:</b> রোলিং মিল, ক্রেন, লিফট এবং যেসব DC মোটর সামনে-পেছনে দুদিকেই চালাতে হয়।",
+  b19: "<b>Opto-isolator:</b> <code>5 V MCU → 270 Ω → MOC3021/3041 → 330 Ω → BT136 TRIAC → 230 V লোড</code>। আলোর মাধ্যমে সিগন্যাল যায় বলে 5 V কন্ট্রোলার পুরো নিরাপদ থাকে (আলাদা গ্রাউন্ড, Snubber, MOV ও Fuse ব্যবহার করো)। <b>VFD constant V/f:</b> ফ্রিকোয়েন্সি কমালে একই অনুপাতে ভোল্টেজ কমাতে হয় যাতে ফ্লাক্স ও টর্ক স্থির থাকে।",
+  num1: "<b>ধাপে ধাপে সমাধান:</b> V<sub>s</sub> = 220 V, V<sub>o</sub> = 140 V, f = 1 kHz = 1000 Hz। (১) T = 1/1000 = <b>1 ms</b>। (২) D = V<sub>o</sub>/V<sub>s</sub> = 140/220 = <b>0.636</b>। (৩) T<sub>on</sub> = D × T = <b>0.636 ms</b>। (৪) T<sub>off</sub> = 1 − 0.636 = <b>0.364 ms</b>। (Mar 23 ও Jan 26-এ হুবহু একই অঙ্ক এসেছে!)",
+  num2: "<b>ধাপে ধাপে সমাধান (Step-Up):</b> V<sub>s</sub> = 220 V, V<sub>o</sub> = 660 V, T<sub>on</sub> = 100 µs। সূত্র V<sub>o</sub> = V<sub>s</sub>/(1−D) থেকে: 1−D = 220/660 = 1/3 → <b>D = 0.667</b>। T = T<sub>on</sub>/D = 100/0.667 = <b>150 µs</b>। তাই T<sub>off</sub> = 150 − 100 = <b>50 µs</b>।",
+  num3: "<b>সহজ ২ নম্বর!</b> সূত্র: <code>% Reg = [(V<sub>no-load</sub> − V<sub>full-load</sub>) / V<sub>full-load</sub>] × 100</code>। সবসময় <b>Full-load</b> দিয়ে ভাগ করবে! (ক) Jan 26: (10.4−10)/10 × 100 = <b>4%</b>। (খ) Mar 23: (9.3−9)/9 × 100 = <b>3.33%</b>।",
+  num4: "<b>ধাপে ধাপে সমাধান:</b> মোট θ<sub>ja</sub> = (T<sub>j</sub> − T<sub>a</sub>)/P = (125 − 35)/50 = <b>1.8 °C/W</b>। তাই প্রয়োজনীয় হিট সিঙ্ক θ<sub>sa</sub> = 1.8 − (0.5 + 0.2) = <b>1.1 °C/W</b> (অথবা এর চেয়ে কম রেটিংয়ের হিট সিঙ্ক নিতে হবে)।",
+  num5: "<b>মনে রেখো:</b> আগে V<sub>rms</sub> থেকে V<sub>m</sub> বের করো: V<sub>m</sub> = 1.414 × 230 = <b>325.3 V</b>। cos 60° = 0.5। Half-wave: V<sub>dc</sub> = (325.3 × 1.5) / 6.283 = <b>77.7 V</b>, I<sub>dc</sub> = 77.7/20 = <b>3.88 A</b>। Full-wave: V<sub>dc</sub> = <b>155.3 V</b>, I<sub>dc</sub> = <b>7.77 A</b>।",
+  num6: "<b>(ক) DC Chopper:</b> D = V<sub>o</sub>/V<sub>s</sub> = 240/400 = <b>0.6 (60%)</b>। <b>(খ) VFD:</b> V<sub>2</sub> = 415 × (35/50) = <b>290.5 V</b>। সিঙ্ক্রোনাস স্পিড N<sub>s</sub> = (120 × 35)/4 = <b>1050 rpm</b>।"
+};
+
 // State
 const STORE = "ie_minimal_v1";
 const state = JSON.parse(localStorage.getItem(STORE) || "{}");
 state.pyq = state.pyq || {};
 state.pred = state.pred || {};
 state.big = state.big || {};
+state.lang = state.lang || "bn"; // Default: Bengali!
 const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+
+function syncLangBtn() {
+  const b = document.getElementById("langBtn");
+  if (b) b.textContent = state.lang === "bn" ? "EN" : "বাংলা";
+}
+document.getElementById("langBtn").onclick = () => {
+  state.lang = state.lang === "bn" ? "en" : "bn";
+  save();
+  syncLangBtn();
+  renderLearn();
+  renderBig();
+};
+syncLangBtn();
 
 let activeQuizSet = "pyq";
 let quizOrders = { pyq: PYQ_MCQS.map((_, i) => i), pred: PRED_MCQS.map((_, i) => i) };
@@ -2264,18 +2423,25 @@ function renderLearn() {
     el.innerHTML = `<div class="empty-state">No topics match "${q}". <br><button class="btn" style="margin-top:8px;" onclick="document.getElementById('learnSearch').value='';renderLearn();">Clear search</button></div>`;
     return;
   }
-  el.innerHTML = list.map(n => `
+  el.innerHTML = list.map(n => {
+    const isBn = state.lang === "bn" && NOTES_BN[n.id];
+    const ideaLabel = isBn ? "সহজ বাংলায় (স্যারের মতো বোঝো):" : "Simple idea:";
+    const ideaText = isBn ? NOTES_BN[n.id].analogy : n.analogy;
+    const bodyHtml = isBn ? NOTES_BN[n.id].html : n.html;
+    const gptLabel = isBn ? "ChatGPT-কে সহজ বাংলায় বিস্তারিত জিজ্ঞেস করো" : "Ask ChatGPT to explain in depth";
+    return `
     <article class="item">
       <div class="item-top">
         <h3>${n.title}</h3>
         <div style="display:flex; gap:4px; flex-shrink:0;">${tierTag(n.tier)}</div>
       </div>
       <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">Asked: ${n.years}</div>
-      <div class="analogy"><b>Simple idea:</b> ${n.analogy}</div>
-      ${n.html}
-      <div class="btn-row"><a class="gpt-link" href="${gptUrl(n.title)}" target="_blank" rel="noopener noreferrer">Ask ChatGPT to explain in depth</a></div>
+      <div class="analogy"><b>${ideaLabel}</b> ${ideaText}</div>
+      ${bodyHtml}
+      <div class="btn-row"><a class="gpt-link" href="${gptUrl(n.title)}" target="_blank" rel="noopener noreferrer">${gptLabel}</a></div>
     </article>
-  `).join("");
+  `;
+  }).join("");
 }
 document.getElementById("learnSearch").oninput = renderLearn;
 document.querySelectorAll("#learnChips .chip").forEach(c => {
@@ -2394,7 +2560,7 @@ function renderBig() {
         <div class="acc-body" id="acc-${b.id}">
           ${BIG_DIAGRAMS[b.id] ? `<div class="svg-box">${BIG_DIAGRAMS[b.id].svg}<div style="font-size:12px; color:#5c5953; font-weight:600; margin-top:4px; text-align:left;">${BIG_DIAGRAMS[b.id].cap}</div></div>` : ""}
           ${SIMS[b.id] ? `<button class="sim-toggle-btn" type="button" data-sim-toggle="${b.id}">▶ Run Live Simulation</button><div class="sim-box" id="sim-${b.id}"></div>` : ""}
-          <p style="margin-top:0;">${b.a}</p>
+          <p style="margin-top:0;">${state.lang === "bn" && BIG_BN[b.id] ? BIG_BN[b.id] : b.a}</p>
           <div class="btn-row">
             <button class="btn btn-ok" type="button" data-mark="${b.id}" data-val="ok">Got it</button>
             <button class="btn btn-warn" type="button" data-mark="${b.id}" data-val="revise">Revise later</button>
