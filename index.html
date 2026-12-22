@@ -2425,10 +2425,10 @@ function renderLearn() {
   }
   el.innerHTML = list.map(n => {
     const isBn = state.lang === "bn" && NOTES_BN[n.id];
-    const ideaLabel = isBn ? "সহজ বাংলায় (স্যারের মতো বোঝো):" : "Simple idea:";
+    const ideaLabel = isBn ? "সহজ ব্যাখ্যা:" : "Simple idea:";
     const ideaText = isBn ? NOTES_BN[n.id].analogy : n.analogy;
     const bodyHtml = isBn ? NOTES_BN[n.id].html : n.html;
-    const gptLabel = isBn ? "ChatGPT-কে সহজ বাংলায় বিস্তারিত জিজ্ঞেস করো" : "Ask ChatGPT to explain in depth";
+    const gptLabel = isBn ? "ChatGPT-তে আরও বোঝো" : "Ask ChatGPT to explain in depth";
     return `
     <article class="item">
       <div class="item-top">
