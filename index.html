@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
 <title>Industrial Electronics · Study Hub</title>
 <style>
   :root {
@@ -61,12 +64,12 @@
 
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--ink);
-    line-height: 1.52;
-    font-size: 16.5px;
-    font-weight: 500;
+    line-height: 1.56;
+    font-size: 17px;
+    font-weight: 600;
     overflow-x: hidden;
     padding-top: var(--top-h);
     padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
@@ -426,14 +429,15 @@
   .analogy {
     background: var(--surface-sub);
     border-radius: var(--radius-sm);
-    padding: 10px 12px;
-    font-size: 15px;
-    font-weight: 500;
+    padding: 11px 13px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.62;
     margin: 8px 0;
     color: var(--ink);
   }
 
-  .analogy b { color: var(--accent); font-weight: 800; }
+  .analogy b { color: var(--accent); font-weight: 700; }
 
   .formula {
     background: var(--surface-sub);
@@ -716,8 +720,9 @@
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--line);
-    font-size: 15.5px;
-    font-weight: 500;
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.6;
   }
 
   .acc-body.open { display: block; }
