@@ -1005,6 +1005,37 @@
   .sim-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .sim-caption { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 8px; line-height: 1.35; }
   @keyframes simBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+  /* ===== Pass Plan ===== */
+  .subj-select { min-height: 36px; max-width: 104px; padding: 0 4px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink); font-size: 13px; font-weight: 700; font-family: inherit; }
+  @media (max-width: 420px) { .pct-label { display: none; } }
+  @media (min-width: 768px) { .map-link { display: none; } }
+  .ps-today { border: 1.5px solid var(--accent); }
+  .ps-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ps-row input[type="date"] { min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+  .ps-note { font-size: 14px; color: var(--muted); margin: 6px 0; }
+  .ps-task { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); font-size: 15.5px; }
+  .ps-task input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); }
+  .ps-task a { color: var(--accent); font-weight: 700; flex: 1; padding: 10px 0; }
+  .ps-task span { flex: 1; padding: 10px 0; }
+  .ps-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin: 10px 0 4px; }
+  .ps-day { min-height: 42px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .ps-day.done { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .ps-day.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .ps-step { font-size: 16px; font-weight: 700; color: var(--accent); margin: 18px 0 6px; }
+  .ps-write { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 14px 10px; background: var(--surface); font-size: 15.5px; }
+  .ps-write h4 { margin: 10px 0 4px; font-size: 15.5px; text-decoration: underline; text-underline-offset: 3px; }
+  .ps-write ul { margin: 4px 0 4px 18px; padding: 0; }
+  .ps-write li { margin: 5px 0; }
+  .ps-write p { margin: 6px 0; }
+  .ps-eq { font-family: Georgia, "Times New Roman", serif; font-size: 16.5px; font-weight: 700; background: var(--surface-sub); padding: 7px 10px; border-radius: var(--radius-sm); margin: 6px 0; overflow-x: auto; }
+  .ps-trick { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 15.5px; margin-top: 12px; }
+  pre.ps-code { font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; font-weight: 500; line-height: 1.5; background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; margin: 8px 0; white-space: pre; }
+  .ps-check { border: 1px solid var(--line); border-radius: var(--radius-sm); margin: 6px 0; font-size: 15px; }
+  .ps-check summary { cursor: pointer; padding: 11px 12px; font-weight: 700; }
+  .ps-check div { padding: 0 12px 11px; color: var(--ok); }
+  #passLessons .item { scroll-margin-top: 110px; }
+  @media (min-width: 768px) { #panel-pass { max-width: 860px; margin: 0 auto; } }
 </style>
 </head>
 <body>
@@ -1016,7 +1047,7 @@
   </div>
   <div class="bar-right">
     <span class="pct-label" id="globalPct">0%</span>
-    <a class="btn" href="https://aslamembedded.github.io/acs-study-hub/" title="Switch to Advance Communication System" style="min-height:36px; padding:0 9px; font-size:12.5px; display:inline-flex; align-items:center; text-decoration:none;">ACS</a>
+    <select class="subj-select" id="subjSelect" aria-label="Change subject"></select>
     <button class="btn" id="langBtn" type="button" aria-label="Toggle Bengali or English" style="min-height:36px; padding:0 10px; font-size:13px;">EN দেখো</button>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
       <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1027,7 +1058,8 @@
 </header>
 
 <nav class="desk-nav" aria-label="Primary navigation">
-  <button class="dnav-btn active" data-tab="learn">Notes</button>
+  <button class="dnav-btn active" data-tab="pass">Pass Plan</button>
+  <button class="dnav-btn" data-tab="learn">Notes</button>
   <button class="dnav-btn" data-tab="quiz">MCQs (40)</button>
   <button class="dnav-btn" data-tab="big">Long Qs (25)</button>
   <button class="dnav-btn" data-tab="mock">Mock Exam</button>
@@ -1047,7 +1079,14 @@
   </div>
 
   <!-- NOTES -->
-  <section class="panel active" id="panel-learn">
+  <section class="panel active" id="panel-pass">
+    <div id="passToday"></div>
+    <div id="passHead"></div>
+    <div id="passLessons"></div>
+  </section>
+
+  <section class="panel" id="panel-learn">
+    <button class="btn map-link" type="button" style="width:100%; margin-bottom:12px;" onclick="switchTab('map')">Mental map: whole subject on one page</button>
     <div class="section-head">
       <h2>Simple English Notes</h2>
       <p>Start with Tier 1 (asked in all 3 revised papers: 2023, 2024, 2026).</p>
@@ -1551,7 +1590,8 @@
 
 <!-- Phone Bottom App Bar -->
 <nav class="bottom-nav" aria-label="Bottom navigation">
-  <button class="bnav-btn active" data-tab="learn">
+  <button class="bnav-btn active" data-tab="pass"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9"/></svg><span>Pass Plan</span></button>
+  <button class="bnav-btn" data-tab="learn">
     <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
     <span>Notes</span>
   </button>
@@ -1571,13 +1611,33 @@
     <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
     <span>Maths</span>
   </button>
-  <button class="bnav-btn" data-tab="map">
-    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg>
-    <span>Map</span>
-  </button>
 </nav>
 
 <script>
+// Small diagram helper: b = box, a = arrow, l = line, t = text, p = path, c = circle
+const INK = { k: ["#ffffff", "#141413"], g: ["#eaf5ee", "#166534"], t: ["#e6f0f0", "#0f5c5c"], o: ["#fbf3e4", "#92400e"], r: ["#fcecec", "#991b1b"], n: ["#f0efeb", "#5c5953"] };
+function DS(h, els) {
+  const body = els.map(e => {
+    if (e[0] === "b") {
+      const [, x, y, w, bh, txt, c = "t"] = e, ls = String(txt).split("|"), y0 = y + bh / 2 - (ls.length - 1) * 6 + 3.5;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="4" fill="${INK[c][0]}" stroke="${INK[c][1]}" stroke-width="1.4"/>` + ls.map((s, i) => `<text x="${x + w / 2}" y="${y0 + i * 12}" font-size="10" font-weight="${i ? 500 : 700}" fill="#141413" text-anchor="middle">${s}</text>`).join("");
+    }
+    if (e[0] === "a") {
+      const [, x1, y1, x2, y2, c = "k"] = e, a = Math.atan2(y2 - y1, x2 - x1), p = (r, d) => `${(x2 - r * Math.cos(a + d)).toFixed(1)},${(y2 - r * Math.sin(a + d)).toFixed(1)}`;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK[c][1]}" stroke-width="1.5"/><polygon points="${x2},${y2} ${p(7, 0.45)} ${p(7, -0.45)}" fill="${INK[c][1]}"/>`;
+    }
+    if (e[0] === "l") return `<line x1="${e[1]}" y1="${e[2]}" x2="${e[3]}" y2="${e[4]}" stroke="${INK[e[5] || "k"][1]}" stroke-width="1.5" ${e[6] ? 'stroke-dasharray="4,3"' : ""}/>`;
+    if (e[0] === "t") return `<text x="${e[1]}" y="${e[2]}" font-size="${e[6] || 10}" font-weight="600" fill="${INK[e[5] || "k"][1]}" text-anchor="${e[4] || "start"}">${e[3]}</text>`;
+    if (e[0] === "p") return `<path d="${e[1]}" fill="${e[3] || "none"}" stroke="${INK[e[2] || "k"][1]}" stroke-width="1.7"/>`;
+    return `<circle cx="${e[1]}" cy="${e[2]}" r="${e[3]}" fill="${INK[e[4] || "k"][0]}" stroke="${INK[e[4] || "k"][1]}" stroke-width="1.4"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 340 ${h}" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+function D(h, els, cap) { return `<div class="svg-box">${DS(h, els)}${cap ? `<div style="font-size:12.5px; color:#5c5953; margin-top:4px; text-align:left;">${cap}</div>` : ""}</div>`; }
+const EQ = s => `<div class="ps-eq">${s}</div>`;
+const CODE = s => `<pre class="ps-code">${s.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>`;
+const TBL = rows => `<div class="table-wrap"><table>${rows.map((r, i) => `<tr>${r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("")}</table></div>`;
+
 const PYQ_MCQS = [
   { id: 1, year: "23, 24, 26", q: "Freewheeling diode is used in ____.", opts: ["Inductive load", "Capacitive load", "Resistive load", "None of these"], ans: 0, reason: "Gives a safe path for stored inductor current when the switch turns OFF, preventing high voltage spikes." },
   { id: 2, year: "23, 24, 26", q: "Snubber circuit is used for ____ protection of a thyristor.", opts: ["di/dt", "dv/dt", "Over current", "Gate"], ans: 1, reason: "The RC network across the SCR slows down any sudden jump in voltage so it does not turn ON falsely." },
@@ -2467,11 +2527,12 @@ function shuffle(a) {
   }
   return a;
 }
+let retryIds = new Set();
 function renderQuiz(onlyWrong = false) {
   const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS;
   const order = quizOrders[activeQuizSet];
   const store = activeQuizSet === "pyq" ? state.pyq : state.pred;
-  const subset = order.map(i => items[i]).filter(it => !onlyWrong || (store[it.id] !== undefined && store[it.id] !== it.ans));
+  const subset = order.map(i => items[i]).filter(it => !onlyWrong || retryIds.has(it.id));
   const el = document.getElementById("quizList");
   if (onlyWrong && !subset.length) {
     el.innerHTML = `<div class="empty-state">No wrong answers to retry in this set.<br><button class="btn" style="margin-top:8px;" onclick="renderQuiz(false)">Show all questions</button></div>`;
@@ -2526,7 +2587,13 @@ document.querySelectorAll("[data-qset]").forEach(btn => {
   };
 });
 document.getElementById("quizShuffleBtn").onclick = () => { shuffle(quizOrders[activeQuizSet]); renderQuiz(false); };
-document.getElementById("quizWrongBtn").onclick = () => renderQuiz(true);
+document.getElementById("quizWrongBtn").onclick = () => {
+  const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS, store = activeQuizSet === "pyq" ? state.pyq : state.pred;
+  retryIds = new Set(items.filter(q => store[q.id] !== undefined && store[q.id] !== q.ans).map(q => q.id));
+  retryIds.forEach(id => delete store[id]);
+  save();
+  renderQuiz(true);
+};
 document.getElementById("quizResetBtn").onclick = () => {
   if (activeQuizSet === "pyq") { state.pyq = {}; quizOrders.pyq = PYQ_MCQS.map((_, i) => i); }
   else { state.pred = {}; quizOrders.pred = PRED_MCQS.map((_, i) => i); }
@@ -2775,7 +2842,7 @@ document.getElementById("pracCheckBtn").onclick = () => {
     res.innerHTML = `Please type a number first.`;
     return;
   }
-  const ok = Math.abs(val - currentPrac.ans) <= Math.max(0.05, Math.abs(currentPrac.ans) * 0.03);
+  const ok = Math.abs(val - currentPrac.ans) <= Math.max(0.0011, Math.abs(currentPrac.ans) * 0.02);
   res.style.background = ok ? "var(--ok-soft)" : "var(--bad-soft)";
   res.innerHTML = `<b>${ok ? "Correct!" : "Close, check the steps:"}</b> Answer = <b>${currentPrac.ans} ${currentPrac.unit}</b><br>${currentPrac.steps}`;
 };
@@ -2783,7 +2850,7 @@ newPracticeNum();
 
 // Register offline service worker (PWA)
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {}));
 }
 
 // ==================== INTERACTIVE SIMULATIONS (PHASE 1: b1, b2, b3, b5, b9, b10) ====================
@@ -3387,6 +3454,531 @@ renderQuiz(false);
 renderBig();
 buildMock();
 updateStats();
+
+const LESSON_TITLES = {
+ "ie": [
+  "SCR: V-I characteristics, latching & holding current, two-transistor model",
+  "SCR triggering (UJT) and commutation",
+  "Protection: snubber, MOV, reverse recovery, heat sink",
+  "Controlled rectifiers and freewheeling diode",
+  "DC chopper: step-down, step-up and numericals",
+  "Inverter (VSI, CSI, full bridge) and cycloconverter",
+  "SMPS and UPS",
+  "DC motor speed control, TRIAC, IGBT vs MOSFET"
+ ],
+ "mob": [
+  "Cellular system block diagram and basic terms",
+  "Hexagonal cell, frequency reuse and capacity numerical",
+  "Interference (CCI, ACI), cell splitting and sectoring",
+  "Handoff: types and strategies",
+  "Call timing diagram, WLAN and wireless broadband",
+  "GSM architecture, GPRS and EDGE",
+  "1G to 5G, LTE vs VoLTE, AMPS numerical",
+  "Antennas: PIFA, microstrip, SAR and tower antennas"
+ ],
+ "acs": [
+  "Satellite block diagram, transponder and GEO",
+  "Kepler's laws, station keeping and attitude control",
+  "RADAR: Doppler effect, range equation, duplexer",
+  "Antenna terms and efficiency numerical",
+  "Yagi-Uda, dipole and parabolic antennas",
+  "Optical fibre system, losses and NA numerical",
+  "GSM architecture, handoff, TDMA vs FDMA",
+  "Short notes: WDM, SONET, OFDM, APD, Bluetooth, Wi-Fi"
+ ],
+ "emb": [
+  "Embedded system basics: 8051 vs PIC18 vs Arduino",
+  "Arduino Uno and ATmega328P: pins, ports, memory",
+  "Arduino commands and LED blink program",
+  "Seven-segment display: circuit and program",
+  "16x2 LCD: circuit and program",
+  "DC motor (L293D) and push button",
+  "PIC18: features, WREG, STATUS and assembly",
+  "Sensors and stepper: LM35, LDR, stepper motor"
+ ]
+};
+const PASS_CODE = "ie";
+const PASS = [
+  {
+    title: "SCR: V-I characteristics, latching & holding current, two-transistor model",
+    years: "22, 23, 24, 26",
+    bn: `<b>SCR</b> হলো একটা <b>একমুখী electronic switch</b>, যেটা চালু করতে একটা ছোট্ট signal লাগে। এর ৩টা পা: <b>Anode (A)</b>, <b>Cathode (K)</b> আর <b>Gate (G)</b>। ভেতরে P-N-P-N চারটা স্তর, মাঝে ৩টা junction: J1, J2, J3।<br><br>একটা তালা দেওয়া দরজার কথা ভাবো। শুধু ঠেললে (Anode-এ positive voltage) দরজা খোলে না, এটাই <b>Forward Blocking</b>। চাবি ঘোরালে (Gate pulse) দরজা খুলে যায়, এটাই <b>Forward Conduction</b>। খোলার পর চাবি সরিয়ে নিলেও দরজা খোলাই থাকে। উল্টো দিক থেকে ঠেললে একদমই খোলে না, এটাই <b>Reverse Blocking</b>।<br><br><b>Latching current (IL)</b>: চালু হওয়ার সময় অন্তত এতটা current লাগে, না হলে Gate pulse সরালেই SCR আবার বন্ধ হয়ে যায়। <b>Holding current (IH)</b>: চালু থাকা অবস্থায় current এর নিচে নামলে SCR বন্ধ হয়ে যায়। IL সবসময় IH-এর চেয়ে বড়।<br><br><b>Two-transistor model</b>: SCR-কে দুটো transistor ভাবো, যারা একে অন্যকে base current দেয়। একবার শুরু হলে দুজনেই দুজনকে পুরো চালু করে দেয়।`,
+    en: "An SCR is a one-way switch with three terminals: Anode, Cathode and Gate. It is like a locked door. Pushing it (forward voltage) does not open it. Turning the key (gate pulse) opens it, and it stays open even after the key is removed. Pushing from the other side never opens it. Latching current is the minimum current needed to lock it ON. Holding current is the minimum current needed to keep it ON. Inside, it acts like two transistors that keep feeding each other.",
+    use: ["b1", "b2"],
+    write: [
+      "#Definition",
+      "SCR (Silicon Controlled Rectifier) is a four-layer (P-N-P-N), three-junction (J1, J2, J3), three-terminal (A, K, G) unidirectional switch turned ON by a gate pulse.",
+      "#V-I characteristics: three regions",
+      "<b>Reverse blocking:</b> anode is negative. J1 and J3 are reverse biased. Only a small leakage current flows until reverse breakdown.",
+      "<b>Forward blocking (OFF):</b> anode is positive, no gate pulse. J1 and J3 are forward biased but J2 is reverse biased, so the SCR stays OFF up to the break-over voltage V<sub>BO</sub>.",
+      "<b>Forward conduction (ON):</b> with a gate pulse J2 breaks down, current rises sharply and the voltage drop falls to about 1 to 1.5 V. A larger gate current makes it turn ON at a lower voltage.",
+      "#Latching and holding current",
+      "<b>Latching current (I<sub>L</sub>):</b> minimum anode current needed to keep the SCR ON just after turn-on, when the gate pulse is removed.",
+      "<b>Holding current (I<sub>H</sub>):</b> minimum anode current below which a conducting SCR turns OFF.",
+      "I<sub>L</sub> is greater than I<sub>H</sub> (about 2 to 3 times).",
+      "#Two-transistor analogy",
+      "The PNPN structure is split into T1 (PNP, gain α<sub>1</sub>) and T2 (NPN, gain α<sub>2</sub>). Collector of T1 feeds the base of T2, and collector of T2 feeds the base of T1.",
+      "I<sub>C1</sub> = α<sub>1</sub>I<sub>A</sub> + I<sub>CBO1</sub> and I<sub>C2</sub> = α<sub>2</sub>I<sub>K</sub> + I<sub>CBO2</sub>, where I<sub>K</sub> = I<sub>A</sub> + I<sub>G</sub> and I<sub>A</sub> = I<sub>C1</sub> + I<sub>C2</sub>.",
+      EQ("I<sub>A</sub> = (α<sub>2</sub>I<sub>G</sub> + I<sub>CBO1</sub> + I<sub>CBO2</sub>) / [1 − (α<sub>1</sub> + α<sub>2</sub>)]"),
+      "<b>Condition for conduction:</b> when α<sub>1</sub> + α<sub>2</sub> approaches 1, the denominator approaches 0. I<sub>A</sub> becomes very large (limited only by the load), so the SCR turns ON and stays latched."
+    ],
+    trick: ["<b>L</b>atching = <b>L</b>ock করতে লাগে (বেশি current)। <b>H</b>olding = শুধু <b>H</b>old করে রাখতে লাগে (কম current)। তাই IL &gt; IH।", "<b>L</b>atching = to <b>L</b>ock it ON (more current). <b>H</b>olding = just to <b>H</b>old it ON (less current). So IL &gt; IH."],
+    check: [
+      ["Which junction blocks in forward blocking mode?", "J2 is reverse biased. J1 and J3 are forward biased."],
+      ["Define holding current.", "The minimum anode current below which a conducting SCR turns OFF."],
+      ["What is the condition for an SCR to turn ON in the two-transistor model?", "α1 + α2 approaches 1."],
+      ["What is the voltage drop across an ON SCR?", "About 1 to 1.5 V."]
+    ]
+  },
+  {
+    title: "SCR triggering (UJT) and commutation",
+    years: "22, 23, 24, 26",
+    bn: `<b>Triggering</b> মানে SCR-কে চালু করা, আর <b>Commutation</b> মানে SCR-কে বন্ধ করা। এই দুটোই মনে রাখলে অর্ধেক কাজ শেষ।<br><br><b>চালু করা:</b> ৫টা উপায় আছে, কিন্তু সবচেয়ে ভালো হলো <b>Gate triggering</b>। Gate-এ ছোট pulse দিতে আমরা <b>UJT circuit</b> ব্যবহার করি। একটা বালতির কথা ভাবো: কল (resistor R) দিয়ে জল (charge) ধীরে ধীরে বালতিতে (capacitor C) জমছে। বালতি একটা নির্দিষ্ট দাগে (<b>V<sub>P</sub></b>) পৌঁছালেই উল্টে সব জল একবারে ঢেলে দেয়। এই হঠাৎ ঢালাটাই হলো Gate-এর ধারালো pulse। তারপর আবার জমতে শুরু করে।<br><br><b>বন্ধ করা:</b> SCR একবার চালু হলে Gate দিয়ে আর বন্ধ করা যায় না। AC লাইনে current নিজেই প্রতি half-cycle-এ শূন্য হয়, তাই নিজে থেকেই বন্ধ হয়। এটা <b>Natural commutation</b>। DC-তে current কখনও শূন্য হয় না, তাই charged capacitor দিয়ে জোর করে উল্টো voltage দিয়ে বন্ধ করতে হয়। এটা <b>Forced commutation</b>। <b>Class C</b>-তে দুটো SCR থাকে, একটা চালু হলে অন্যটা বন্ধ হয়, ঠিক যেন ঢেঁকি বা see-saw।`,
+    en: "Triggering means turning an SCR ON. Commutation means turning it OFF. In the UJT circuit a capacitor fills slowly through a resistor, like a bucket under a tap. When it reaches the level VP, it empties suddenly and gives a sharp pulse to the gate. After turn-on, the gate cannot switch the SCR OFF. On AC, the current reaches zero by itself (natural commutation). On DC, we must force it OFF using a charged capacitor (forced commutation). In Class C there are two SCRs, and firing one turns the other OFF.",
+    use: ["b4", "b3"],
+    write: [
+      "#Methods of triggering an SCR",
+      "1. Gate triggering (most common)  2. Forward voltage triggering  3. dv/dt triggering  4. Temperature (thermal) triggering  5. Light triggering (LASCR).",
+      "#UJT triggering circuit (relaxation oscillator)",
+      "When supply V<sub>BB</sub> is given, capacitor C charges through resistor R. The UJT is OFF.",
+      "When the capacitor voltage reaches the peak point voltage V<sub>P</sub>, the UJT turns ON.",
+      EQ("V<sub>P</sub> = η V<sub>BB</sub> + V<sub>D</sub> &nbsp; (V<sub>D</sub> ≈ 0.7 V)"),
+      "C discharges quickly through emitter, B1 and R1. A sharp positive pulse appears across R1 and fires the SCR gate.",
+      "When the voltage falls to the valley point the UJT turns OFF, C charges again and the pulses repeat.",
+      EQ("T = RC ln[1 / (1 − η)] &nbsp; and &nbsp; f = 1 / T"),
+      "Changing R changes the charging time and so the firing angle α.",
+      "#Commutation",
+      "Commutation is the process of turning OFF a conducting SCR by bringing its anode current below the holding current and applying reverse voltage.",
+      TBL([["Natural commutation", "Forced commutation"], ["Used in AC circuits", "Used in DC circuits"], ["Current becomes zero by itself every half-cycle", "Extra L, C or auxiliary SCR forces current to zero"], ["No extra circuit, low cost", "Extra circuit, higher cost and loss"], ["Rectifier, AC regulator", "Chopper, inverter"]]),
+      "<b>Classes:</b> A = load (resonant), B = LC resonant pulse, C = complementary, D = auxiliary (impulse), E = external pulse.",
+      "#Class C (complementary) commutation",
+      "T1 is ON: load current flows through R1 and T1. At the same time C charges through R2 to about V<sub>s</sub>.",
+      "T2 is fired: the charged capacitor is connected across T1 in reverse, so T1 gets about −V<sub>s</sub> and turns OFF.",
+      "C then charges in the opposite direction through R1. Firing T1 turns OFF T2 in the same way."
+    ],
+    trick: ["Triggering-এর ৫টা: <b>G-F-D-T-L</b> = Gate, Forward voltage, dv/dt, Temperature, Light। Commutation-এ <b>C = Complementary</b> (দুজন পালা করে), <b>E = External</b> (বাইরের pulse)।", "Five triggering methods: <b>G-F-D-T-L</b> = Gate, Forward voltage, dv/dt, Temperature, Light. Class <b>C = Complementary</b> (they take turns). Class <b>E = External</b> pulse."],
+    check: [
+      ["Name the five SCR triggering methods.", "Gate, forward voltage, dv/dt, temperature and light."],
+      ["Write the UJT peak point voltage formula.", "VP = η VBB + 0.7 V."],
+      ["Why is natural commutation impossible on DC?", "DC current never reaches zero by itself."],
+      ["What turns OFF T1 in Class C?", "Firing T2 puts the charged capacitor across T1 in reverse."]
+    ]
+  },
+  {
+    title: "Protection: snubber, MOV, reverse recovery, heat sink",
+    years: "22, 23, 24, 26",
+    bn: `SCR শক্তিশালী, কিন্তু হঠাৎ ধাক্কা আর গরম সহ্য করতে পারে না। তাই তাকে বাঁচানোর জন্য কয়েকজন পাহারাদার লাগে।<br><br><b>Snubber (R + C)</b>: গাড়ির shock absorber-এর মতো। Voltage হঠাৎ লাফালে (<b>dv/dt</b>) capacitor সেই ধাক্কা নরম করে দেয়। না হলে Gate pulse ছাড়াই SCR ভুল করে চালু হয়ে যাবে।<br><b>Series inductor (L)</b>: current হঠাৎ লাফালে (<b>di/dt</b>) আটকায়।<br><b>MOV</b>: voltage খুব বেশি হয়ে গেলে নিজের resistance কমিয়ে বাড়তি voltage শুষে নেয়, যেমন বাঁধের জল বেশি হলে অন্য পথ খুলে দেওয়া হয়।<br><br><b>Reverse recovery</b>: চলন্ত সাইকেলে brake করলেও সাথে সাথে থামে না। Diode-ও তেমন। বন্ধ করতে চাইলে ভেতরে জমা charge-এর জন্য অল্প সময় <b>উল্টো current</b> বয়। এই সময়টাই <b>t<sub>rr</sub></b>।<br><br><b>Heat sink</b>: SCR-এর ভেতরে তাপ তৈরি হয়। পাখনাওয়ালা aluminium-এর টুকরো সেই তাপ বাতাসে ছড়িয়ে দেয়। তাপ বেরোতে যে বাধা পায় সেটাই <b>Thermal resistance (θ)</b>, যা resistor-এর মতোই হিসাব হয়: তাপ = current, তাপমাত্রা = voltage।`,
+    en: "An SCR is powerful, but sudden jumps and heat can damage it. The RC snubber is like a shock absorber: it slows a sudden voltage rise (dv/dt). A series inductor slows a sudden current rise (di/dt). A MOV absorbs voltage spikes. Reverse recovery is like a bicycle that does not stop at once when you brake: a diode carries reverse current for a short time (trr) because of stored charge. A heat sink spreads heat into the air. Thermal resistance is the opposition to heat flow, and is calculated just like electrical resistance.",
+    use: ["b7", "b5", "b6"],
+    write: [
+      "#Protection of SCR",
+      "<b>dv/dt protection, snubber circuit:</b> a series R and C connected in parallel with the SCR. C slows the rate of rise of voltage and prevents false turn-on. R limits the discharge current of C when the SCR turns ON.",
+      "<b>di/dt protection:</b> a small inductor L in series with the SCR limits the rate of rise of current and prevents local hot spots.",
+      "<b>Over-voltage protection, MOV:</b> the Metal Oxide Varistor is connected across the SCR. At normal voltage its resistance is very high. Above the safe voltage its resistance falls sharply and it absorbs the surge.",
+      "<b>Over-current protection:</b> fast-acting fuse or circuit breaker in series.",
+      "#Diode reverse recovery",
+      "When a conducting diode is reverse biased, stored charge makes a reverse current flow for a short time.",
+      "<b>Reverse recovery time t<sub>rr</sub></b> is the time from the instant the forward current becomes zero until the reverse current falls to 25% of its peak I<sub>RM</sub>.",
+      EQ("t<sub>rr</sub> = t<sub>a</sub> + t<sub>b</sub> &nbsp;&nbsp; Softness factor S = t<sub>b</sub> / t<sub>a</sub>"),
+      "S ≈ 1: soft recovery, safe. S less than 1: snappy (abrupt) recovery, which gives high voltage spikes.",
+      "#Thermal resistance and heat sink",
+      "Thermal resistance is the opposition to heat flow. Unit: °C/W.",
+      EQ("θ = (T<sub>1</sub> − T<sub>2</sub>) / P"),
+      EQ("T<sub>j</sub> − T<sub>a</sub> = P (θ<sub>jc</sub> + θ<sub>cs</sub> + θ<sub>sa</sub>)"),
+      "Heat path: junction → case → sink → ambient air.",
+      "<b>Heat sink:</b> a finned aluminium body fixed to the device. It increases the surface area, so heat leaves by conduction and convection and the junction temperature stays below its limit (about 125 °C).",
+      "#Solved example",
+      "P = 50 W, T<sub>j</sub> = 125 °C, T<sub>a</sub> = 35 °C, θ<sub>jc</sub> = 0.5, θ<sub>cs</sub> = 0.2 °C/W. Find θ<sub>sa</sub>.",
+      "Total θ<sub>ja</sub> = (125 − 35) / 50 = 1.8 °C/W.",
+      "θ<sub>sa</sub> = 1.8 − 0.5 − 0.2 = <b>1.1 °C/W</b>."
+    ],
+    trick: ["<b>C</b>apacitor আটকায় voltage-এর লাফ (dv/dt), <b>L</b> আটকায় current-এর লাফ (di/dt)। MOV = <b>M</b>ore <b>O</b>ver-<b>V</b>oltage এলে কাজ করে।", "<b>C</b> stops a voltage jump (dv/dt). <b>L</b> stops a current jump (di/dt). MOV works for <b>O</b>ver-<b>V</b>oltage."],
+    check: [
+      ["What does a snubber protect against?", "High dv/dt, which can cause false turn-on."],
+      ["Why is R needed in the snubber?", "To limit the capacitor discharge current when the SCR turns ON."],
+      ["Write the formula for the softness factor.", "S = tb / ta."],
+      ["What is the unit of thermal resistance?", "°C/W."]
+    ]
+  },
+  {
+    title: "Controlled rectifiers and freewheeling diode",
+    years: "22, 23, 24, 26",
+    bn: `<b>Rectifier</b> মানে AC থেকে DC বানানো। Diode দিয়ে বানালে output একটাই থাকে। কিন্তু <b>SCR</b> দিয়ে বানালে output কমানো-বাড়ানো যায়, তাই এর নাম <b>controlled rectifier</b>।<br><br>একটা কলের কথা ভাবো, যেখান থেকে রোজ ১ ঘণ্টা জল আসে। তুমি সাথে সাথে কল খুললে পুরো জল পাবে। আধ ঘণ্টা দেরি করে খুললে অর্ধেক পাবে। SCR-ও তেমন: প্রতিটা half-cycle শুরু হওয়ার কতটা পরে Gate pulse দিচ্ছ, সেই দেরিটাই <b>firing angle (α)</b>। α = 0° হলে সবচেয়ে বেশি output, α = 180° হলে শূন্য।<br><br><b>Half-wave</b>-এ ১টা SCR, তাই শুধু positive half-cycle কাজে লাগে। <b>Full-wave bridge</b>-এ ৪টা SCR: positive half-এ T1 আর T2, negative half-এ T3 আর T4 চলে। তাই output <b>দ্বিগুণ</b>।<br><br><b>Freewheeling diode (FWD)</b>: motor বা coil-এর মতো inductive load-এ current হঠাৎ থামতে চায় না, জোর করে থামালে বড় voltage spike তৈরি হয়। FWD সেই জমানো current-কে ঘুরে বেরোনোর একটা নিরাপদ রাস্তা দেয়।`,
+    en: "A rectifier changes AC to DC. Using SCRs lets us control the output, so it is called a controlled rectifier. Think of water that comes for one hour each day: the later you open the tap, the less you get. That delay is the firing angle α. At α = 0° the output is maximum. At 180° it is zero. A half-wave circuit uses one SCR and one half-cycle. A full bridge uses four SCRs and both half-cycles, so the output is double. A freewheeling diode gives coil current a safe path when the switch turns OFF.",
+    use: ["b13", "b17"],
+    draw: () => D(180, [
+      ["l", 90, 20, 290, 20], ["l", 90, 160, 290, 160],
+      ["l", 90, 20, 90, 160], ["l", 180, 20, 180, 160],
+      ["b", 72, 36, 36, 24, "T1", "g"], ["b", 72, 120, 36, 24, "T4", "o"],
+      ["b", 162, 36, 36, 24, "T3", "o"], ["b", 162, 120, 36, 24, "T2", "g"],
+      ["l", 90, 90, 121, 90], ["l", 149, 90, 180, 90], ["c", 135, 90, 14], ["t", 135, 95, "~", "middle", "k", 16],
+      ["t", 135, 118, "AC", "middle"],
+      ["l", 290, 20, 290, 160], ["b", 262, 70, 56, 40, "Load|(R)", "t"],
+      ["a", 232, 20, 246, 20], ["t", 238, 12, "Io", "middle"], ["t", 298, 35, "+"], ["t", 298, 152, "−"]
+    ], "Single-phase full-wave controlled bridge. Positive half-cycle: T1 and T2. Negative half-cycle: T3 and T4."),
+    write: [
+      "#1. Single-phase half-wave controlled rectifier (R load)",
+      "One SCR is connected in series with the load.",
+      "Positive half-cycle: the SCR is fired at angle α and conducts from α to π.",
+      "Negative half-cycle: the SCR is reverse biased, so the output is zero.",
+      EQ("V<sub>dc</sub> = (1/2π) ∫<sub>α</sub><sup>π</sup> V<sub>m</sub> sin θ dθ = (V<sub>m</sub>/2π) [−cos θ]<sub>α</sub><sup>π</sup>"),
+      EQ("V<sub>dc</sub> = V<sub>m</sub>(1 + cos α) / 2π"),
+      "#2. Single-phase full-wave controlled bridge rectifier (R load)",
+      "It uses four SCRs. In the positive half-cycle T1 and T2 are fired at α. In the negative half-cycle T3 and T4 are fired at π + α.",
+      "Load current flows in the same direction in both half-cycles.",
+      EQ("V<sub>dc</sub> = (1/π) ∫<sub>α</sub><sup>π</sup> V<sub>m</sub> sin θ dθ = V<sub>m</sub>(1 + cos α) / π"),
+      EQ("I<sub>dc</sub> = V<sub>dc</sub> / R"),
+      "#Half-controlled vs full-controlled bridge",
+      TBL([["Half-controlled", "Full-controlled"], ["2 SCRs + 2 diodes", "4 SCRs"], ["One quadrant", "Two quadrants"], ["Cannot work as an inverter", "Can work as a line-commutated inverter"], ["Cheaper, simple control", "Costlier, full control"]]),
+      "#Freewheeling diode",
+      "A diode connected in reverse across an inductive (R-L) load.",
+      "When the switch turns OFF, the stored inductor current flows through this diode.",
+      "Uses: prevents voltage spikes, removes negative output voltage, makes load current smooth and improves power factor.",
+      "#Solved numerical",
+      "V<sub>rms</sub> = 230 V, R = 20 Ω, α = 60°.",
+      "V<sub>m</sub> = √2 × 230 = 325.3 V and cos 60° = 0.5.",
+      "Half-wave: V<sub>dc</sub> = 325.3 × 1.5 / 6.283 = <b>77.7 V</b>, I<sub>dc</sub> = 77.7 / 20 = <b>3.88 A</b>.",
+      "Full-wave: V<sub>dc</sub> = 325.3 × 1.5 / 3.1416 = <b>155.3 V</b>, I<sub>dc</sub> = 155.3 / 20 = <b>7.77 A</b>."
+    ],
+    trick: ["দুটো সূত্র একই, শুধু নিচেরটা আলাদা: <b>Half-wave = 2π, Full-wave = π</b>। অঙ্কে আগে V<sub>rms</sub> × 1.414 করে V<sub>m</sub> বের করতে ভুলবে না।", "Both formulas are the same except the bottom: <b>half-wave = 2π, full-wave = π</b>. In sums, first find Vm = 1.414 × Vrms."],
+    check: [
+      ["What is the firing angle α?", "The angle after the start of each half-cycle at which the gate pulse is given."],
+      ["Write Vdc of a full-wave controlled bridge with R load.", "Vdc = Vm(1 + cos α)/π."],
+      ["Which SCRs conduct in the negative half-cycle?", "T3 and T4."],
+      ["Why is a freewheeling diode used?", "To give stored inductor current a safe path and prevent voltage spikes."]
+    ]
+  },
+  {
+    title: "DC chopper: step-down, step-up and numericals",
+    years: "23, 24, 26",
+    bn: `<b>Chopper</b> হলো একটা খুব দ্রুত ON-OFF switch, যেটা <b>স্থির DC থেকে কম বা বেশি DC</b> বানায়। AC-র জন্য যেমন transformer, DC-র জন্য তেমন chopper।<br><br>ভাবো, তোমার ঘরের আলোটা এক সেকেন্ডে হাজারবার জ্বালাচ্ছ আর নেভাচ্ছ। যদি অর্ধেক সময় জ্বলে, চোখে আলো অর্ধেক মনে হবে। Chopper-ও তাই করে। যত বেশি সময় ON থাকবে, গড় voltage তত বেশি। ON থাকার অংশটাকে বলে <b>duty cycle (D)</b>।<br><br><b>Step-down chopper</b>: ON থাকলে load পুরো V<sub>s</sub> পায়, OFF থাকলে 0। তাই গড় output = D × V<sub>s</sub>, মানে input-এর চেয়ে কম।<br><b>Step-up chopper</b>: এখানে একটা <b>inductor</b> থাকে। Switch ON থাকলে inductor-এ energy জমে, OFF হলে সেই energy supply-এর সাথে যোগ হয়ে load-এ যায়। তাই output input-এর চেয়ে <b>বেশি</b>।<br><br>এই অধ্যায় থেকে অঙ্ক প্রায় প্রতিবার আসে, আর নম্বর পাওয়া সবচেয়ে সহজ। Mar 23 আর Jan 26-এ একদম একই অঙ্ক এসেছিল!`,
+    en: "A chopper is a very fast ON-OFF switch that changes fixed DC into lower or higher DC. If a lamp is ON for only half of the time, it looks half as bright. In the same way, a longer ON time gives a higher average voltage. The ON part of each cycle is the duty cycle D. In a step-down chopper the output is D × Vs, which is less than the input. In a step-up chopper an inductor stores energy while the switch is ON and adds it to the supply when the switch is OFF, so the output is higher than the input.",
+    use: ["b10"],
+    draw: () => D(132, [
+      ["l", 30, 25, 62, 25], ["b", 62, 13, 44, 24, "L", "o"], ["l", 106, 25, 172, 25], ["b", 172, 13, 44, 24, "Diode", "n"], ["l", 216, 25, 300, 25],
+      ["l", 30, 25, 30, 115], ["b", 8, 56, 44, 28, "Vs", "t"],
+      ["l", 140, 25, 140, 115], ["b", 116, 56, 48, 28, "Switch", "r"],
+      ["l", 236, 25, 236, 115], ["b", 220, 56, 32, 28, "C", "o"],
+      ["l", 300, 25, 300, 115], ["b", 276, 56, 50, 28, "Load", "g"],
+      ["l", 30, 115, 300, 115]
+    ], "Step-up (boost) chopper: L in series, switch across, diode towards the load."),
+    write: [
+      "#Definition",
+      "A chopper is a DC to DC converter. It converts fixed DC voltage to variable DC voltage by switching ON and OFF at high speed.",
+      EQ("Duty cycle D = T<sub>on</sub> / T &nbsp;&nbsp; T = T<sub>on</sub> + T<sub>off</sub> = 1/f"),
+      "#Step-down chopper: operation",
+      "<b>Switch ON (T<sub>on</sub>):</b> the load is connected to the supply, so v<sub>o</sub> = V<sub>s</sub>.",
+      "<b>Switch OFF (T<sub>off</sub>):</b> load current flows through the freewheeling diode, so v<sub>o</sub> = 0.",
+      EQ("V<sub>o</sub> = (T<sub>on</sub> / T) × V<sub>s</sub> = D V<sub>s</sub>"),
+      "Since D is less than 1, V<sub>o</sub> is less than V<sub>s</sub>.",
+      "#Step-up chopper: operation",
+      "<b>Switch ON:</b> the inductor stores energy from the supply. <b>Switch OFF:</b> the inductor voltage adds to V<sub>s</sub> and sends energy to the load through the diode.",
+      EQ("V<sub>o</sub> = V<sub>s</sub> / (1 − D)"),
+      "#Control methods",
+      "PWM (constant frequency): T is fixed and T<sub>on</sub> is varied. Frequency modulation: T<sub>on</sub> or T<sub>off</sub> is fixed and f is varied.",
+      "<b>Uses:</b> battery vehicles, trolley cars, DC motor speed control, SMPS.",
+      "#Numerical 1 (Mar 23 and Jan 26)",
+      "Step-down: V<sub>s</sub> = 220 V, V<sub>o</sub> = 140 V, f = 1 kHz. Find T<sub>on</sub> and T<sub>off</sub>.",
+      "T = 1/1000 = 1 ms. D = 140/220 = 0.636.",
+      "T<sub>on</sub> = 0.636 × 1 = <b>0.636 ms</b>. T<sub>off</sub> = 1 − 0.636 = <b>0.364 ms</b>.",
+      "#Numerical 2 (Dec 24)",
+      "Step-up: V<sub>s</sub> = 220 V, V<sub>o</sub> = 660 V, T<sub>on</sub> = 100 µs. Find D and T<sub>off</sub>.",
+      "1 − D = 220/660 = 0.333, so <b>D = 0.667</b>.",
+      "T = 100/0.667 = 150 µs. T<sub>off</sub> = 150 − 100 = <b>50 µs</b>."
+    ],
+    trick: ["Step-<b>down</b> = <b>গুণ</b> করো (D × Vs)। Step-<b>up</b> = <b>ভাগ</b> করো (Vs ÷ (1 − D))। উত্তর মেলাও: down হলে ছোট, up হলে বড় হতেই হবে।", "Step-<b>down</b>: <b>multiply</b> (D × Vs). Step-<b>up</b>: <b>divide</b> (Vs ÷ (1 − D)). Check: down must be smaller, up must be larger."],
+    check: [
+      ["What does a chopper do?", "Converts fixed DC to variable DC."],
+      ["Write Vo for a step-up chopper.", "Vo = Vs / (1 − D)."],
+      ["Vs = 200 V, D = 0.4, step-down. Find Vo.", "Vo = 0.4 × 200 = 80 V."],
+      ["f = 1 kHz. What is T?", "T = 1/1000 s = 1 ms."]
+    ]
+  },
+  {
+    title: "Inverter (VSI, CSI, full bridge) and cycloconverter",
+    years: "22, 23, 24, 26",
+    bn: `<b>Inverter</b> হলো rectifier-এর উল্টো: <b>DC থেকে AC</b> বানায়। বাড়ির inverter-টাই ভাবো: battery-র DC থেকে পাখা চালানোর AC বানায়।<br><br><b>কীভাবে?</b> ধরো একটা battery একবার সোজা, একবার উল্টো করে load-এ লাগাচ্ছ। তাহলে load-এ current একবার এদিকে, একবার ওদিকে যাবে। এটাই তো AC! <b>Full bridge inverter</b>-এ হাতের বদলে ৪টা SCR এই কাজ করে: <b>T1 + T2</b> চালু হলে load পায় +V<sub>s</sub>, <b>T3 + T4</b> চালু হলে পায় −V<sub>s</sub>। সাথে ৪টা <b>feedback diode</b> থাকে, যেগুলো coil জাতীয় load-এর জমানো energy battery-তে ফেরত পাঠায়।<br><br><b>VSI</b> (Voltage Source Inverter): input-এ voltage স্থির থাকে, পাশে বড় capacitor। <b>CSI</b> (Current Source Inverter): input-এ current স্থির থাকে, series-এ বড় inductor।<br><br><b>Cycloconverter</b>: এক ধাপেই <b>AC-র frequency বদলে দেয়</b>, মাঝে DC বানাতে হয় না। যেমন 50 Hz থেকে 10 Hz। বড় motor খুব আস্তে ঘোরাতে লাগে, যেমন cement mill।`,
+    en: "An inverter changes DC to AC, like the home inverter that runs a fan from a battery. Imagine connecting a battery to a load, first the normal way and then reversed, again and again. The load current keeps changing direction, which is AC. In a full bridge, T1 and T2 give +Vs, then T3 and T4 give −Vs. Four feedback diodes return stored coil energy to the supply. A VSI has constant input voltage. A CSI has constant input current. A cycloconverter changes AC frequency in one step, without making DC in between. It is used for very slow, large motors.",
+    use: ["b11"],
+    draw: () => D(112, [
+      ["b", 5, 38, 66, 36, "AC input|50 Hz", "t"],
+      ["b", 112, 8, 104, 34, "P-converter|+ half cycle", "g"], ["b", 112, 70, 104, 34, "N-converter|− half cycle", "o"],
+      ["l", 71, 56, 90, 56], ["l", 90, 25, 90, 87], ["a", 90, 25, 112, 25], ["a", 90, 87, 112, 87],
+      ["l", 216, 25, 238, 25], ["l", 216, 87, 238, 87], ["l", 238, 25, 238, 87], ["a", 238, 56, 258, 56],
+      ["b", 258, 38, 78, 36, "AC load|e.g. 10 Hz", "t"]
+    ], "Cycloconverter: two back-to-back converters make the positive and negative half of a low-frequency output."),
+    write: [
+      "#Definition",
+      "An inverter converts DC power into AC power at the required voltage and frequency.",
+      "#VSI and CSI",
+      TBL([["VSI", "CSI"], ["Input DC voltage is constant", "Input DC current is constant"], ["Large capacitor across the input", "Large inductor in series with the input"], ["Output voltage waveform does not depend on load", "Output current waveform does not depend on load"], ["Feedback diodes needed for R-L load", "Feedback diodes not needed"], ["Load short circuit is dangerous", "Safe during a load short circuit"]]),
+      "#Single-phase full-bridge inverter: operation",
+      "It has four thyristors (T1 to T4) and four feedback diodes (D1 to D4) with DC supply V<sub>s</sub>.",
+      "<b>0 to T/2:</b> T1 and T2 are ON. Load voltage = +V<sub>s</sub>.",
+      "<b>T/2 to T:</b> T3 and T4 are ON. Load voltage = −V<sub>s</sub>.",
+      "The load gets a square wave AC voltage of frequency f = 1/T.",
+      EQ("V<sub>o(rms)</sub> = V<sub>s</sub>"),
+      "For R-L load the diodes carry the current back to the source when the SCRs turn OFF.",
+      "Two SCRs of the same leg must never be ON together, or the supply is short-circuited.",
+      "<b>Output voltage control:</b> PWM inside the inverter, or changing the DC input voltage. <b>Uses:</b> UPS, AC motor drives, induction heating, solar power.",
+      "#Cycloconverter",
+      "It converts AC of one frequency directly to AC of another (usually lower) frequency in one stage, without a DC link.",
+      "It has a positive (P) converter and a negative (N) converter connected back to back. The P-converter makes the positive half and the N-converter makes the negative half of the output.",
+      "<b>Uses:</b> cement mill drives, ship propulsion, rolling mills, low-speed large AC motors."
+    ],
+    trick: ["<b>+</b>: T1 T2, তারপর <b>−</b>: T3 T4। VSI-তে <b>V</b> স্থির (capacitor), CSI-তে <b>C</b>urrent স্থির (inductor)। <b>Cyclo</b> = cycle বদলায়, মানে frequency।", "<b>+</b> is T1 T2, then <b>−</b> is T3 T4. VSI: constant <b>V</b>oltage (capacitor). CSI: constant <b>C</b>urrent (inductor). <b>Cyclo</b> changes cycles, meaning frequency."],
+    check: [
+      ["What does an inverter do?", "Converts DC to AC."],
+      ["Which SCRs give −Vs in the full bridge?", "T3 and T4."],
+      ["Why are feedback diodes used?", "To return inductive load energy to the DC source."],
+      ["Give one use of a cycloconverter.", "Cement mill drive (or ship propulsion)."]
+    ]
+  },
+  {
+    title: "SMPS and UPS",
+    years: "23, 24, 26",
+    bn: `<b>SMPS</b> (Switched Mode Power Supply): তোমার mobile charger আর computer-এর power supply-এর ভেতরে এটাই থাকে। পুরোনো adapter ভারী আর গরম হতো, কারণ 50 Hz-এ বড় transformer লাগে আর বাড়তি voltage তাপ হয়ে নষ্ট হয়। SMPS চালাকি করে: AC থেকে আগে DC বানায়, তারপর MOSFET দিয়ে সেটাকে খুব দ্রুত (kHz) ON-OFF করে। Frequency বেশি হলে <b>transformer খুব ছোট</b> হয়ে যায়। শেষে আবার DC বানিয়ে দেয়। Output কমবেশি হলে <b>PWM controller</b> দেখে ঠিক করে নেয়।<br><br><b>UPS</b> (Uninterruptible Power Supply): কারেন্ট গেলেও computer বন্ধ হতে দেয় না।<br><b>On-line UPS</b>: load সবসময় inverter থেকেই চলে, battery সবসময় পাশে তৈরি। তাই কারেন্ট গেলে <b>এক মুহূর্তও ফাঁক নেই</b>। Hospital, bank-এ লাগে।<br><b>Off-line UPS</b>: এমনি সময় সরাসরি mains থেকে চলে। কারেন্ট গেলে battery-তে বদলায়, তাতে 2 থেকে 10 ms লাগে। দাম কম, বাড়ির computer-এ চলে। যেন একজন বদলি খেলোয়াড় মাঠের বাইরে বসে আছে, ডাকলে তবে নামে।`,
+    en: "SMPS is the circuit inside a mobile charger or computer supply. It turns AC into DC, switches that DC very fast with a MOSFET, passes it through a tiny transformer and makes smooth DC again. High frequency makes the transformer small, and little power is wasted. A PWM controller keeps the output steady. A UPS keeps a load running when mains fails. In an on-line UPS the load always runs from the inverter, so there is no gap. In an off-line UPS the load normally runs from mains and switches to battery in 2 to 10 ms. It is cheaper.",
+    use: ["b8", "b9"],
+    draw: () => D(122, [
+      ["b", 5, 10, 62, 34, "AC mains", "t"], ["l", 67, 27, 212, 27], ["t", 140, 20, "normal path", "middle", "g"], ["a", 212, 27, 226, 27],
+      ["b", 226, 10, 52, 96, "Transfer|switch", "r"], ["a", 278, 58, 294, 58], ["b", 294, 40, 42, 36, "Load", "g"],
+      ["a", 36, 44, 36, 72], ["b", 5, 72, 62, 34, "Charger", "o"], ["a", 67, 89, 80, 89], ["b", 80, 72, 56, 34, "Battery", "o"], ["a", 136, 89, 150, 89], ["b", 150, 72, 60, 34, "Inverter", "o"], ["a", 210, 89, 226, 89]
+    ], "Off-line UPS: load runs from mains. On power failure the switch moves to the inverter."),
+    write: [
+      "#SMPS: definition",
+      "SMPS (Switched Mode Power Supply) gives regulated DC output by switching a transistor ON and OFF at high frequency (above 20 kHz).",
+      "#Working of each block",
+      "<b>Input rectifier and filter:</b> changes AC mains to unregulated DC.",
+      "<b>High-frequency switch (MOSFET):</b> chops the DC into high-frequency pulses.",
+      "<b>High-frequency transformer:</b> steps the voltage up or down and gives isolation. It is small because the frequency is high.",
+      "<b>Output rectifier and LC filter:</b> gives smooth DC.",
+      "<b>PWM controller (feedback):</b> compares the output with a reference and changes the duty cycle to keep the output constant.",
+      "#SMPS vs linear regulator",
+      TBL([["Point", "SMPS", "Linear"], ["Efficiency", "80 to 95%", "30 to 60%"], ["Size and weight", "Small, light", "Large, heavy"], ["Heat", "Less", "More"], ["Noise (EMI)", "More", "Very low"], ["Circuit", "Complex", "Simple"]]),
+      "#UPS",
+      "UPS (Uninterruptible Power Supply) gives continuous power to critical loads when mains fails.",
+      "<b>On-line UPS:</b> mains → rectifier/charger → inverter → static switch → load, with the battery on the DC side.",
+      "Mains present: the rectifier feeds the inverter and charges the battery. Mains fails: the battery feeds the inverter at once. If the inverter fails, the bypass line feeds the load.",
+      TBL([["On-line UPS", "Off-line UPS"], ["Load is always fed by the inverter", "Load is normally fed by mains"], ["Transfer time zero", "Transfer time 2 to 10 ms"], ["Clean, stable output", "Mains disturbance reaches the load"], ["Costly, lower efficiency", "Cheap, higher efficiency"], ["Hospitals, servers, banks", "Home and office PCs"]]),
+      "#Voltage regulation numericals",
+      EQ("% Regulation = [(V<sub>NL</sub> − V<sub>FL</sub>) / V<sub>FL</sub>] × 100"),
+      "Jan 26: V<sub>NL</sub> = 10.4 V, V<sub>FL</sub> = 10 V → (0.4/10) × 100 = <b>4%</b>.",
+      "Mar 23: V<sub>NL</sub> = 9.3 V, V<sub>FL</sub> = 9 V → (0.3/9) × 100 = <b>3.33%</b>."
+    ],
+    trick: ["SMPS-এর পথ: <b>R-S-T-R-F</b> = Rectifier, Switch, Transformer, Rectifier, Feedback। Regulation-এর অঙ্কে ভাগ সবসময় <b>Full-load</b> দিয়ে।", "SMPS path: <b>R-S-T-R-F</b> = Rectifier, Switch, Transformer, Rectifier, Feedback. In regulation sums, always divide by the <b>full-load</b> voltage."],
+    check: [
+      ["Why is the SMPS transformer small?", "Because it works at high frequency."],
+      ["What does the PWM controller do?", "Changes the duty cycle to keep the output voltage constant."],
+      ["What is the main advantage of an on-line UPS?", "Zero transfer time."],
+      ["VNL = 10.4 V, VFL = 10 V. Find % regulation.", "4%."]
+    ]
+  },
+  {
+    title: "DC motor speed control, TRIAC, IGBT vs MOSFET",
+    years: "22, 23, 24, 26",
+    bn: `<b>DC motor-এর speed</b> একটা সূত্রেই ধরা আছে: <b>N = (V<sub>a</sub> − I<sub>a</sub>R<sub>a</sub>) / KΦ</b>। মানে speed বদলানোর ৩টা রাস্তা।<br>সাইকেলের কথা ভাবো। <b>V<sub>a</sub> বাড়ানো</b> = জোরে প্যাডেল করা, speed বাড়ে (base speed পর্যন্ত)। <b>Flux Φ কমানো</b> = হালকা gear-এ যাওয়া, speed আরও বাড়ে কিন্তু জোর (torque) কমে। <b>R<sub>a</sub> বাড়ানো</b> = brake চেপে রেখে চালানো, speed কমে কিন্তু শক্তি তাপ হয়ে নষ্ট হয়।<br>উল্টো ঘোরাতে হলে armature <b>অথবা</b> field, যেকোনো <b>একটার</b> তার উল্টে দাও। দুটোই উল্টালে motor আগের দিকেই ঘুরবে।<br><br><b>TRIAC</b>: দুটো SCR উল্টো করে পাশাপাশি জোড়া, তাই <b>দুই দিকেই</b> current যায়। পাখার regulator আর light dimmer-এ থাকে। Half-cycle-এ দেরি করে চালু করলে (α) পাখা আস্তে ঘোরে।<br><br><b>MOSFET</b>: খুব দ্রুত, কিন্তু মাঝারি voltage। <b>IGBT</b>: একটু ধীর, কিন্তু বেশি voltage আর current সামলায়। MOSFET যেন bike, IGBT যেন truck। দুটোই voltage দিয়ে চলে।`,
+    en: "Motor speed follows N = (Va − IaRa)/(KΦ), so there are three ways to change it: armature voltage, field flux and armature resistance. Raising Va is like pedalling harder. Reducing flux gives more speed but less torque. Adding resistance slows the motor but wastes power as heat. To reverse the motor, swap the armature OR the field connection, never both. A TRIAC is two SCRs in anti-parallel, so it conducts both ways. It is used in fan regulators. A MOSFET is very fast but suits lower voltage. An IGBT is slower but handles high voltage and current.",
+    use: ["b12"],
+    draw: () => {
+      const wave = (x0, s, from) => { let d = ""; for (let a = from; a <= 180; a += 6) d += `${d ? "L" : "M"}${(x0 + a * 0.7).toFixed(1)},${(145 - s * 32 * Math.sin(a * Math.PI / 180)).toFixed(1)}`; return d; };
+      const cut = (x0, s) => { const x = (x0 + 42).toFixed(1); return `M${x},145L${x},${(145 - s * 32 * Math.sin(Math.PI / 3)).toFixed(1)}`; };
+      return D(188, [
+        ["c", 30, 50, 14], ["t", 30, 55, "~", "middle", "k", 16], ["l", 30, 36, 30, 20], ["l", 30, 20, 90, 20], ["b", 90, 8, 84, 24, "Load (fan)", "t"], ["l", 174, 20, 230, 20], ["l", 230, 20, 230, 34],
+        ["b", 198, 34, 64, 32, "TRIAC", "r"], ["t", 238, 30, "MT2"], ["t", 238, 78, "MT1"], ["l", 230, 66, 230, 88], ["l", 230, 88, 30, 88], ["l", 30, 88, 30, 64],
+        ["a", 292, 50, 262, 50], ["t", 296, 54, "Gate", "start", "r"],
+        ["l", 30, 145, 300, 145, "n"], ["p", wave(40, 1, 60), "g"], ["p", cut(40, 1), "g"], ["p", wave(166, -1, 60), "g"], ["p", cut(166, -1), "g"],
+        ["t", 61, 158, "α", "middle", "r"], ["t", 187, 138, "α", "middle", "r"], ["t", 304, 149, "time"], ["t", 176, 116, "Load voltage", "start", "g"]
+      ], "TRIAC phase control: the load gets voltage only after angle α in each half-cycle.");
+    },
+    write: [
+      "#Speed control of separately excited DC motor",
+      EQ("N = (V<sub>a</sub> − I<sub>a</sub>R<sub>a</sub>) / (K Φ)"),
+      "<b>1. Armature voltage control:</b> V<sub>a</sub> is changed by a controlled rectifier or chopper. Used below base speed. Constant torque operation.",
+      "<b>2. Field flux control:</b> field current is reduced, so Φ falls and speed rises. Used above base speed. Constant power operation.",
+      "<b>3. Armature resistance control:</b> extra resistance in series reduces speed. Simple, but wastes power as heat.",
+      "<b>Why armature current falls when speed rises:</b> back EMF E<sub>b</sub> increases and I<sub>a</sub> = (V<sub>a</sub> − E<sub>b</sub>) / R<sub>a</sub>, so I<sub>a</sub> decreases.",
+      "#Reversing the direction",
+      "Reverse the polarity of either the armature or the field, not both. In practice a dual converter or H-bridge is used.",
+      "#TRIAC",
+      "A three-terminal (MT1, MT2, Gate) bidirectional switch, equal to two SCRs in anti-parallel with a common gate. It conducts in both half-cycles of AC.",
+      "#Phase-control AC regulator",
+      "The TRIAC is fired after a delay angle α in every half-cycle. Increasing α reduces the RMS load voltage. Frequency does not change.",
+      EQ("V<sub>o(rms)</sub> = V<sub>s</sub> √[ (1/π) (π − α + ½ sin 2α) ] &nbsp; (R load)"),
+      "<b>Uses:</b> fan regulator, lamp dimmer, heater control.",
+      "#Comparison",
+      TBL([["Point", "MOSFET", "IGBT", "BJT"], ["Control", "Voltage", "Voltage", "Current"], ["Switching speed", "Fastest", "Medium", "Slow"], ["Voltage rating", "Below about 1 kV", "Up to 6.5 kV", "Up to about 1.4 kV"], ["Conduction loss", "High at high voltage", "Low", "Low"], ["Use", "SMPS, high-frequency inverter", "Motor drives, UPS", "Older, low-frequency circuits"]]),
+      "IGBT combines the easy gate drive of a MOSFET with the low conduction loss of a BJT.",
+      "For a <b>high-frequency inverter</b> choose the MOSFET, because it has the lowest switching loss."
+    ],
+    trick: ["Speed-এর ৩টা রাস্তা: <b>V-F-R</b> = Voltage (base speed-এর নিচে), Field (উপরে), Resistance (অপচয়)। <b>IGBT = MOSFET-এর মাথা + BJT-র শরীর</b>।", "Three speed methods: <b>V-F-R</b> = Voltage (below base speed), Field (above), Resistance (wasteful). <b>IGBT = MOSFET input + BJT output</b>."],
+    check: [
+      ["Write the speed equation of a DC motor.", "N = (Va − IaRa)/(KΦ)."],
+      ["Which method is used above base speed?", "Field flux control."],
+      ["How do you reverse a DC motor?", "Reverse the armature or the field polarity, not both."],
+      ["Which device is best for a high-frequency inverter?", "MOSFET, because it switches fastest."]
+    ]
+  }
+];
+
+// ==================== PASS PLAN (same code on all 4 subject sites) ====================
+// Progress is stored under one shared key, so all 4 sites show the same 15-day plan.
+const PASS_STORE = "etce_pass_v1";
+const HUBS = {
+  ie:  { bn: "Industrial Electronics", short: "Industrial", repo: "industrial-electronics-study-hub", dir: "ie-study-hub-pages" },
+  mob: { bn: "Mobile Communication", short: "Mobile", repo: "mobile-communication-study-hub", dir: "mob-study-hub-pages" },
+  acs: { bn: "Advance Communication", short: "Advance", repo: "acs-study-hub", dir: "acs-study-hub-pages" },
+  emb: { bn: "Embedded Systems", short: "Embedded", repo: "embedded-systems-study-hub", dir: "emb-study-hub-pages" }
+};
+const DAYS = [
+  { s: "ie", l: [1, 2, 3] }, { s: "ie", l: [4, 5, 6] }, { s: "ie", l: [7, 8], mcq: 1 },
+  { s: "mob", l: [1, 2, 3] }, { s: "mob", l: [4, 5, 6] }, { s: "mob", l: [7, 8], mcq: 1 },
+  { s: "acs", l: [1, 2, 3] }, { s: "acs", l: [4, 5, 6] }, { s: "acs", l: [7, 8], mcq: 1 },
+  { s: "emb", l: [1, 2, 3] }, { s: "emb", l: [4, 5, 6] }, { s: "emb", l: [7, 8], mcq: 1 },
+  { mock: ["ie", "mob"] }, { mock: ["acs", "emb"] }, { rev: ["ie", "mob", "acs", "emb"] }
+];
+const tr = (bn, en) => state.lang === "bn" ? bn : en;
+function readPass() { let p = {}; try { p = JSON.parse(localStorage.getItem(PASS_STORE)) || {}; } catch {} p.done = p.done || {}; return p; }
+function writePass(fn) { const p = readPass(); fn(p); localStorage.setItem(PASS_STORE, JSON.stringify(p)); }
+function hubUrl(code, hash) {
+  const h = hash ? "#" + hash : "";
+  if (code === PASS_CODE) return h || "#pass";
+  if (location.hostname.endsWith("github.io")) return `${location.origin}/${HUBS[code].repo}/${h}`;
+  return `${location.pathname.includes("-pages/") ? "../" : "./"}${HUBS[code].dir}/index.html${h}`;
+}
+function dayTasks(i) {
+  const d = DAYS[i], out = [];
+  if (d.l) d.l.forEach(n => out.push({ k: `${d.s}:L${n}`, url: hubUrl(d.s, "L" + n), t: `${n}. ${LESSON_TITLES[d.s][n - 1]}` }));
+  if (d.mcq) out.push({ k: `${d.s}:mcq`, url: hubUrl(d.s, "quiz"), t: tr("সব PYQ MCQ একবার করো, কারণসহ", "Do all PYQ MCQs once, with reasons") });
+  (d.mock || []).forEach(s => {
+    out.push({ k: `${s}:mock`, url: hubUrl(s, "mock"), t: `${HUBS[s].short}: ${tr("Mock-এর Group A দাও (৩০ মিনিট)", "Mock Group A (30 min)")}` });
+    out.push({ k: `${s}:hand`, t: `${HUBS[s].short}: ${tr("যেকোনো ২টা lesson না দেখে খাতায় লেখো", "write any 2 lessons on paper without looking")}` });
+  });
+  (d.rev || []).forEach(s => out.push({ k: `${s}:rev`, url: hubUrl(s, "revise"), t: `${HUBS[s].short}: ${tr("Revision mode একবার পড়ো", "read Revision mode once")}` }));
+  return out;
+}
+function dayTitle(i) {
+  const d = DAYS[i];
+  if (d.s) return HUBS[d.s].bn;
+  return d.mock ? tr("নিজের পরীক্ষা নাও", "Test yourself") : tr("শেষ রিভিশন", "Final revision");
+}
+let passDay = null, passRevise = false;
+const openLessons = new Set();
+
+const oldDiagram = id => { const d = BIG_DIAGRAMS[id]; return d ? `<div class="svg-box">${d.svg}<div style="font-size:12.5px; color:#5c5953; margin-top:4px; text-align:left;">${d.cap}</div></div>` : ""; };
+function writeHtml(list) {
+  let h = "", ul = false;
+  list.forEach(s => {
+    const li = !s.startsWith("#") && !s.startsWith("<div") && !s.startsWith("<pre");
+    if (li !== ul) { h += li ? "<ul>" : "</ul>"; ul = li; }
+    h += li ? `<li>${s}</li>` : (s.startsWith("#") ? `<h4>${s.slice(1)}</h4>` : s);
+  });
+  return h + (ul ? "</ul>" : "");
+}
+const lessonDraw = l => (l.use || []).map(oldDiagram).join("") + (l.draw ? l.draw() : "");
+
+function renderPass() {
+  const p = readPass();
+  const isDone = i => dayTasks(i).every(t => p.done[t.k]);
+  const firstOpen = DAYS.findIndex((_, i) => !isDone(i));
+  const cur = passDay ?? (firstOpen < 0 ? DAYS.length - 1 : firstOpen);
+  const left = DAYS.filter((_, i) => !isDone(i)).length;
+  let when = tr("প্রথম পরীক্ষার তারিখ দাও, তাহলে রোজ কতটা পড়তে হবে দেখাবে।", "Set your first exam date to see how much to do each day.");
+  if (p.exam) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const n = Math.round((new Date(p.exam + "T00:00:00") - today) / 864e5);
+    if (n > 0 && left > n) when = tr(`আর ${n} দিন বাকি, কিন্তু ${left} দিনের কাজ আছে। রোজ ${Math.ceil(left / n)} দিনের কাজ করো, বা শুধু lesson গুলো পড়ো।`, `${n} days left but ${left} plan days remain. Do ${Math.ceil(left / n)} plan days per day, or read only the lessons.`);
+    else if (n > 0) when = tr(`আর ${n} দিন বাকি, ${left} দিনের কাজ বাকি। সময় আছে, চালিয়ে যাও।`, `${n} days left, ${left} plan days to go. You are on time.`);
+    else when = tr("পরীক্ষা শুরু হয়ে গেছে। পরের পরীক্ষার বিষয়ের Revision mode পড়ো।", "Exams have started. Read Revision mode of the next subject.");
+  }
+  document.getElementById("passToday").innerHTML = `
+    <div class="item ps-today">
+      <div class="ps-row"><h3>${tr("দিন", "Day")} ${cur + 1}/${DAYS.length}: ${dayTitle(cur)}</h3><span class="tag">${tr("প্রায় দেড় ঘণ্টা", "about 1.5 hours")}</span></div>
+      <div style="margin-top:8px;">${dayTasks(cur).map(t => `<div class="ps-task"><input type="checkbox" data-pk="${t.k}" ${p.done[t.k] ? "checked" : ""} aria-label="${t.t}">${t.url ? `<a href="${t.url}">${t.t}</a>` : `<span>${t.t}</span>`}</div>`).join("")}</div>
+      <div class="ps-days">${DAYS.map((_, i) => `<button type="button" class="ps-day ${isDone(i) ? "done" : ""} ${i === cur ? "sel" : ""}" data-pd="${i}" aria-label="Day ${i + 1}">${i + 1}</button>`).join("")}</div>
+      <div class="ps-row" style="margin-top:10px;"><label for="passExam" style="font-size:15px;">${tr("প্রথম পরীক্ষা", "First exam")}</label><input type="date" id="passExam" value="${p.exam || ""}"></div>
+      <p class="ps-note">${when}</p>
+    </div>
+    <details class="item"><summary style="cursor:pointer; font-weight:700; font-size:16px;">${tr("৬০-এ ২৪ কীভাবে আসবে?", "How do I get 24 out of 60?")}</summary>
+      <ul>${(state.lang === "bn" ? [
+        "<b>Group A (২০ নম্বর):</b> ১০টা MCQ। প্রতিটায় সঠিক উত্তরে ১, আর এক লাইনের কারণে ১। ৬টা ঠিক হলে কারণসহ ১২।",
+        "<b>Group B (৪০ নম্বর):</b> ৫টা প্রশ্ন, প্রতিটা ৮। প্রতিটায় মাত্র ৩ পেলেও ১৫। মোট ২৭, মানে পাস।",
+        "তাই <b>৫টা প্রশ্নই লিখবে</b>, একটাও ফাঁকা রাখবে না। ছবি, সংজ্ঞা আর ৪টা পয়েন্ট লিখলেই নম্বর আসে।",
+        "অঙ্ক থাকলে আগে করো: সূত্র লিখলেও নম্বর পাওয়া যায়।",
+        "পরীক্ষার আগের রাতে শুধু সেই বিষয়ের <b>Revision mode</b> পড়ো।"
+      ] : [
+        "<b>Group A (20 marks):</b> 10 MCQs, 1 mark for the option and 1 for a one-line reason. 6 right with reasons = 12.",
+        "<b>Group B (40 marks):</b> 5 questions of 8. Even 3 marks each = 15. Total 27, a pass.",
+        "So <b>answer all 5</b> and leave nothing blank. A diagram, a definition and 4 points earn marks.",
+        "Do numericals first: writing the formula can earn marks too.",
+        "The night before each exam, read only that subject's <b>Revision mode</b>."
+      ]).map(x => `<li>${x}</li>`).join("")}</ul></details>`;
+
+  const n = PASS.filter((_, i) => p.done[`${PASS_CODE}:L${i + 1}`]).length;
+  document.getElementById("passHead").innerHTML = `<div class="ps-row" style="margin:18px 0 10px;"><div class="section-head" style="margin:0;"><h2>${tr("পাস করার ৮টা lesson", "8 lessons to pass")}</h2><p>${n}/${PASS.length} ${tr("শেষ। এগুলো ২০২৩, ২০২৪, ২০২৬-এর পেপার থেকে বাছা।", "done. Chosen from the 2023, 2024 and 2026 papers.")}</p></div>
+    <button class="btn ${passRevise ? "btn-accent" : ""}" type="button" id="passRevBtn" aria-pressed="${passRevise}">${passRevise ? tr("Revision mode বন্ধ করো", "Close Revision mode") : "Revision mode"}</button></div>`;
+  document.getElementById("passLessons").innerHTML = PASS.map((l, i) => {
+    const id = "L" + (i + 1), done = p.done[`${PASS_CODE}:${id}`], open = passRevise || openLessons.has(id);
+    const write = `<div class="ps-write">${writeHtml(l.write)}</div><div class="ps-trick"><b>${tr("মনে রাখার উপায়:", "Memory trick:")}</b> ${tr(l.trick[0], l.trick[1])}</div>`;
+    return `<div class="item ${done ? "item-state-ok" : ""}" id="les-${id}">
+      <button class="acc-trigger" type="button" aria-expanded="${open}" data-pl="${id}"><div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:5px;"><span class="tag">${l.years}</span>${done ? `<span class="tag tag-ok">${tr("পারি", "Done")}</span>` : ""}</div>
+        <div style="font-size:17px; font-weight:700; line-height:1.38;">${i + 1}. ${l.title}</div></div>
+        <span class="acc-chev">${open ? tr("বন্ধ", "Hide") : tr("পড়ো", "Read")}</span></button>
+      ${!open ? "" : passRevise ? `<div class="acc-body open">${lessonDraw(l)}${write}</div>` : `<div class="acc-body open">
+        <div class="ps-step" style="margin-top:0;">${tr("ধাপ ১: আগে বোঝো", "Step 1: Understand")}</div><div class="analogy" style="margin-top:0;">${tr(l.bn, l.en)}</div>
+        <div class="ps-step">${tr("ধাপ ২: ছবিটা খাতায় আঁকো", "Step 2: Draw this on paper")}</div>${lessonDraw(l)}
+        <div class="ps-step">${tr("ধাপ ৩: পরীক্ষায় এটা লেখো", "Step 3: Write this in the exam")}</div>${write}
+        <div class="ps-step">${tr("ধাপ ৪: না দেখে বলো, তারপর মেলাও", "Step 4: Answer first, then tap to check")}</div>
+        ${l.check.map(c => `<details class="ps-check"><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join("")}
+        <div class="btn-row"><button class="btn btn-ok" type="button" data-pok="${id}">${done ? tr("আবার পড়তে হবে", "Mark as not done") : tr("আমি এটা লিখতে পারব", "I can write this")}</button>
+        <a class="gpt-link" style="margin-top:0;" href="${gptUrl(l.title)}" target="_blank" rel="noopener noreferrer">${tr("ChatGPT-তে আরও বোঝো", "Ask ChatGPT")}</a></div></div>`}
+    </div>`;
+  }).join("");
+
+  const panel = document.getElementById("panel-pass");
+  panel.querySelectorAll("[data-pk]").forEach(c => c.onchange = () => { passDay = cur; writePass(x => { if (c.checked) x.done[c.dataset.pk] = 1; else delete x.done[c.dataset.pk]; }); renderPass(); });
+  panel.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => { passDay = Number(b.dataset.pd); renderPass(); });
+  document.getElementById("passExam").onchange = e => { writePass(x => { x.exam = e.target.value; }); renderPass(); };
+  document.getElementById("passRevBtn").onclick = () => { passRevise = !passRevise; renderPass(); };
+  panel.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => {
+    const id = b.dataset.pl;
+    if (passRevise) { passRevise = false; openLessons.clear(); openLessons.add(id); }
+    else if (!openLessons.delete(id)) openLessons.add(id);
+    renderPass();
+    document.getElementById("les-" + id).scrollIntoView({ block: "start" });
+  });
+  panel.querySelectorAll("[data-pok]").forEach(b => b.onclick = () => {
+    const id = b.dataset.pok, k = `${PASS_CODE}:${id}`;
+    writePass(x => { if (x.done[k]) delete x.done[k]; else { x.done[k] = 1; openLessons.delete(id); } });
+    renderPass();
+    document.getElementById("les-" + id).scrollIntoView({ block: "start" });
+  });
+}
+function passRoute() {
+  const h = location.hash.slice(1);
+  if (/^L[1-8]$/.test(h)) {
+    passRevise = false; openLessons.add(h); switchTab("pass"); renderPass();
+    document.getElementById("les-" + h).scrollIntoView({ block: "start" });
+  } else if (h === "revise") {
+    passRevise = true; switchTab("pass"); renderPass();
+    document.getElementById("passHead").scrollIntoView({ block: "start" });
+  } else if (h && document.getElementById("panel-" + h)) switchTab(h);
+}
+document.getElementById("langBtn").addEventListener("click", renderPass);
+// Clear the hash after use so the same link works when tapped again.
+document.getElementById("panel-pass").addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); passRoute(); }
+});
+window.addEventListener("hashchange", passRoute);
+window.addEventListener("pageshow", renderPass);
+window.addEventListener("storage", renderPass);
+const subjSel = document.getElementById("subjSelect");
+subjSel.innerHTML = Object.keys(HUBS).map(k => `<option value="${k}">${HUBS[k].short}</option>`).join("");
+subjSel.value = PASS_CODE;
+subjSel.onchange = () => { const c = subjSel.value; subjSel.value = PASS_CODE; location.href = hubUrl(c, "pass"); };
+renderPass(); passRoute();
 </script>
 </body>
 </html>
