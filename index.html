@@ -169,7 +169,7 @@
     background: var(--surface);
     border-top: 1px solid var(--line);
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
   }
 
   .map-grid {
@@ -796,6 +796,17 @@
 
   .hidden { display: none !important; }
 
+  /* Drawing tab */
+  .draw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; align-items: start; }
+  .draw-card { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px; }
+  .draw-card figcaption b { display: block; font-weight: 800; }
+  .draw-card figcaption span { display: block; font-size: 13.5px; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+  .draw-open { display: block; width: 100%; padding: 6px; border: 0; border-radius: var(--radius-sm); background: #fff; cursor: zoom-in; }
+  .draw-open img { display: block; width: 100%; height: auto; }
+  #drawZoom { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 10px; border: 0; background: var(--bg); }
+  #drawZoom div { overflow: auto; height: calc(100% - 56px); margin-top: 8px; background: #fff; }
+  #drawZoom img { display: block; width: max(100%, 900px); height: auto; }
+
   /* Tablet / Desktop upgrade */
   @media (min-width: 768px) {
     body {
@@ -1064,6 +1075,7 @@
   <button class="dnav-btn" data-tab="big">Long Qs (25)</button>
   <button class="dnav-btn" data-tab="mock">Mock Exam</button>
   <button class="dnav-btn" data-tab="sheet">Maths &amp; Formulas</button>
+  <button class="dnav-btn" data-tab="draw">Drawing (10)</button>
   <button class="dnav-btn" data-tab="map">Mental Map</button>
 </nav>
 
@@ -1586,6 +1598,58 @@
       </div>
     </div>
   </section>
+  <section class="panel" id="panel-draw">
+    <div class="section-head">
+      <h2>Drawing Practice</h2>
+      <p>Look, cover, draw from memory, then compare. Tap a picture to enlarge.</p>
+    </div>
+    <div class="draw-grid">
+      <figure class="draw-card">
+        <figcaption><b>SCR, TRIAC and DIAC symbols</b><span>Mark all terminals. TRIAC gate sits on the MT1 side.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: SCR, TRIAC and DIAC symbols"><img src="drawings/scr-triac-diac.webp" alt="SCR, TRIAC and DIAC symbols" width="1024" height="564" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>MOSFET and IGBT symbols</b><span>In most textbooks the N-channel MOSFET arrow is on the middle (body) line, pointing towards the gate.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: MOSFET and IGBT symbols"><img src="drawings/mosfet-igbt.webp" alt="MOSFET and IGBT symbols" width="407" height="316" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>Two-transistor model of SCR</b><span>PNP and NPN joined so each collector feeds the other base.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: Two-transistor model of SCR"><img src="drawings/two-transistor.webp" alt="Two-transistor model of SCR" width="588" height="315" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>UJT relaxation oscillator</b><span>Capacitor charges, UJT fires, pulses appear at B1 and B2.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: UJT relaxation oscillator"><img src="drawings/ujt-oscillator.webp" alt="UJT relaxation oscillator" width="326" height="318" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>Snubber circuit (dv/dt protection)</b><span>Series R-C across the SCR.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: Snubber circuit (dv/dt protection)"><img src="drawings/snubber.webp" alt="Snubber circuit (dv/dt protection)" width="426" height="317" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>1-phase half-wave controlled rectifier</b><span>R load. Draw waveforms one below the other with the same firing angle.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: 1-phase half-wave controlled rectifier"><img src="drawings/half-wave-rectifier.webp" alt="1-phase half-wave controlled rectifier" width="468" height="738" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>Step-down and step-up chopper</b><span>Check the positions of L, D and the switch.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: Step-down and step-up chopper"><img src="drawings/choppers.webp" alt="Step-down and step-up chopper" width="765" height="309" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>1-phase full-bridge inverter</b><span>TH1, TH2 fire together, then TH3, TH4.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: 1-phase full-bridge inverter"><img src="drawings/full-bridge-inverter.webp" alt="1-phase full-bridge inverter" width="407" height="529" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>SMPS block diagram</b><span>Flyback type with PWM feedback.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: SMPS block diagram"><img src="drawings/smps.webp" alt="SMPS block diagram" width="1400" height="752" loading="lazy"></button>
+      </figure>
+      <figure class="draw-card">
+        <figcaption><b>On-line UPS block diagram</b><span>Inverter feeds the load normally. Mains static switch is the bypass.</span></figcaption>
+        <button type="button" class="draw-open" aria-label="Enlarge: On-line UPS block diagram"><img src="drawings/ups.webp" alt="On-line UPS block diagram" width="588" height="204" loading="lazy"></button>
+      </figure>
+    </div>
+    <dialog id="drawZoom" aria-label="Enlarged drawing">
+      <button type="button" class="btn" id="drawClose">Close</button>
+      <div><img id="drawZoomImg" alt=""></div>
+    </dialog>
+  </section>
 </main>
 
 <!-- Phone Bottom App Bar -->
@@ -1610,6 +1674,10 @@
   <button class="bnav-btn" data-tab="sheet">
     <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
     <span>Maths</span>
+  </button>
+  <button class="bnav-btn" data-tab="draw">
+    <svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>
+    <span>Drawing</span>
   </button>
 </nav>
 
@@ -3447,6 +3515,14 @@ const SIMS = {
 document.querySelectorAll("[data-tab]").forEach(b => {
   b.addEventListener("click", () => stopAllSims());
 });
+
+// Drawing tab: tap to enlarge
+const drawZoom = document.getElementById("drawZoom");
+document.querySelectorAll(".draw-open img").forEach(img => img.parentElement.onclick = () => {
+  const z = document.getElementById("drawZoomImg");
+  z.src = img.src; z.alt = img.alt; drawZoom.showModal();
+});
+document.getElementById("drawClose").onclick = () => drawZoom.close();
 
 // Boot
 renderLearn();

@@ -1,7 +1,7 @@
 // Network first: always show the newest version when online, saved copy when offline.
 const PREFIX = "ie-study-hub-";
-const CACHE = PREFIX + "v2";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE = PREFIX + "v3";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./drawings/scr-triac-diac.webp", "./drawings/mosfet-igbt.webp", "./drawings/two-transistor.webp", "./drawings/ujt-oscillator.webp", "./drawings/snubber.webp", "./drawings/half-wave-rectifier.webp", "./drawings/choppers.webp", "./drawings/full-bridge-inverter.webp", "./drawings/smps.webp", "./drawings/ups.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
